@@ -1,8 +1,49 @@
 # The Unwritten Saga
 
-*A narrative-driven idle auto-battler for the web. The world is a book, its pages are running out, and the legends written to die are getting a second chance.*
+_A narrative-driven idle auto-battler for the web. The world is a book, its pages are running out, and the legends written to die are getting a second chance._
 
-**Status:** Pre-production. Design documentation only; no code yet.
+**Status:** Milestone **M1 — Foundations** complete. The game boots to an animated title screen, starts and saves a tale, and enters a placeholder Scriptorium. See [docs/roadmap.md](docs/roadmap.md).
+
+Every visual and every sound is generated in code: no image or audio files.
+
+## Run it
+
+Requires Node 22+.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the URL Vite prints (usually http://localhost:5173).
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Validate content, typecheck, production build to `dist/` |
+| `npm test` | Unit tests (Vitest) |
+| `npm run validate` | Content checks: data schemas, hero identity vs canon, roster balance |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npm run ci` | Everything CI runs except e2e |
+| `npm run e2e` | Playwright smoke test against a built `dist/` (needs Playwright + Chromium available) |
+
+## Layout
+
+```
+src/core      state (signals), seeded RNG, clock, events, i18n, saves (IndexedDB, backups, migrations, export)
+src/data      Zod schemas, content registry, cross-document validator
+src/audio     procedural WebAudio engine: synthesised SFX, generated reverb, generative music
+src/render    PixiJS scene manager, generated textures, title and hub scenes
+src/ui        Preact menus layered over the canvas
+src/sim       headless battle simulation (M3; lint-enforced to stay free of render/DOM)
+data/         hero roster, balance numbers, strings
+docs/         design: master GDD, canon (truth/), specs
+```
 
 ## Documentation
 Start with **[docs/master_gdd.md](docs/master_gdd.md)**.

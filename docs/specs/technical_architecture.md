@@ -11,12 +11,13 @@ Stack decision D-09: **TypeScript + PixiJS**. Client-only (D-14). This document 
 | Language | TypeScript (strict, `noUncheckedIndexedAccess`) | |
 | Build/dev | Vite | Static output to `dist/` |
 | Renderer | **PixiJS v8** (WebGL2, WebGPU optional later) | Battle, hub, VN stage, portraits, Recall animation |
-| Menu UI | **Preact** + CSS modules, DOM overlay above the canvas | Text-heavy screens, accessibility (D-26) |
+| Menu UI | **Preact** (TSX via the compiler's `jsxImportSource`), DOM overlay above the canvas | Text-heavy screens, accessibility (D-26) |
 | State | Small custom store (signals via `@preact/signals-core`) | Single source: `GameState` |
 | Narrative | **inkjs** (runtime) + inkjs compiler at build | D-25 |
 | Validation | **Zod** schemas for all content data | Build-time and dev-runtime |
 | Persistence | IndexedDB via `idb` | Autosave + 3 slots + export/import |
-| Tests | Vitest (unit/sim/content), Playwright (e2e smoke, screenshots) | |
+| Tests | Vitest (unit/sim/content), Playwright (e2e smoke, screenshots) | Playwright is installed per CI job, not a project dependency |
+| Audio | Procedural WebAudio (`src/audio`) | D-30; no audio files |
 | Lint/format | ESLint + Prettier | CI gate |
 | Hosting | Any static host (GitHub Pages / Netlify) | PWA manifest optional |
 
@@ -99,8 +100,11 @@ StageDef { id, chapter, index, kind: 'battle'|'boss'|'scene', waves: Wave[], ene
 BannerDef { id, kind, pool: HeroId[], featured?, start?, end?, rates, pityGroup }
 BuildingDef { id, maxLevel, costCurve, effects: Effect[], unlock }
 RigDef { id, scale, parts: Part[], expressions: Record<ExprKey, FaceParts>, clips: Record<ClipKey, Clip> }
-SaveData { version, createdAt, lastSeenAt, lastClaimAt, rng: {recall, idle}, account, roster: OwnedHero[],
-           inventory, relics, buildings, progress: {stages, flags, inkVars}, bonds, pity, settings }
+SaveData { version, saveId, createdAt, lastSeenAt, lastClaimAt, playTimeMs, rng: {recall, idle}, account,
+           currencies, roster: OwnedHero[], progress: {stageStars, flags, inkVars}, pity
+           /* M5+: inventory, relics, buildings, bonds */ }
+Settings  { volumes, fontSize, textSpeed, reduceMotion, colourblindAssist, highContrast }
+           // stored globally in IndexedDB "prefs", not per slot (D-32)
 ```
 
 ## 6. Saving

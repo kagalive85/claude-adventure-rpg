@@ -39,14 +39,18 @@ The record of every direction decision. Add new entries at the bottom of §2. Ne
 | D-26 | Menus and text-heavy UI in DOM (Preact) over a PixiJS canvas for battle, hub, VN stage and portraits | Accessibility, text quality, development speed |
 | D-27 | Battle simulation is deterministic, headless and seeded; the renderer only plays back events | Testability, replays, idle calculations |
 | D-28 | Heroes kept in the Marginalia cannot be Redacted or Concluded | Lore reason why the player's roster is safe from story events |
+| D-29 | **Title: _The Unwritten Saga_** (resolves Q-03) | Chosen by the team on the director's request; "Loremender" stays an in-world term |
+| D-30 | **Audio is fully procedural WebAudio**, music and SFX alike (resolves Q-01) | No audio files. Generated reverb, music-box/pad synthesis, seeded generative melodies |
+| D-31 | Q-02, Q-04, Q-05 and Q-06 resolved with their stated defaults | OFL fonts self-hosted via @fontsource; English only with strings externalised; mobile is a stretch goal; dialogue blips optional |
+| D-32 | Player settings are stored globally (IndexedDB `prefs`), not inside each save slot | They must apply on the title screen before any save is loaded |
 
 ## 3. Open Questions
 
 | # | Question | Default until decided |
 |---|---|---|
-| Q-01 | Audio: procedural WebAudio SFX/music, or licensed/commissioned audio? | Procedural WebAudio SFX; music TBD; game fully playable muted |
-| Q-02 | Fonts: are self-hosted open-licence (OFL) web fonts acceptable under "code-only graphics"? | Yes. Fonts are typography, not art assets. Candidates in `specs/art_direction_spec.md` §9 |
-| Q-03 | Final title: *The Unwritten Saga* vs *Loremender* vs combined | "The Unwritten Saga" |
-| Q-04 | Localisation: English only at v1.0? | English only; all strings externalised for future localisation |
-| Q-05 | Mobile landscape support in v1.0? | Stretch goal; layouts must scale down to 1280×720 |
-| Q-06 | Voice "gibberish" blips for dialogue (Animal Crossing-style)? | Optional setting if audio direction allows |
+| Q-01 | ~~Audio direction~~ | **Resolved → D-30** |
+| Q-02 | ~~Fonts~~ | **Resolved → D-31** |
+| Q-03 | ~~Final title~~ | **Resolved → D-29** |
+| Q-04 | ~~Localisation~~ | **Resolved → D-31** |
+| Q-05 | ~~Mobile landscape~~ | **Resolved → D-31** |
+| Q-06 | ~~Dialogue blips~~ | **Resolved → D-31** |

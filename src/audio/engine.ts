@@ -1,0 +1,281 @@
+import { Rng } from '../core/rng';
+import type { Settings } from '../core/save/schema';
+import { generatePhrase, midiToHz, TITLE_PROGRESSION, type Chord } from './theory';
+
+export type SfxName = 'hover' | 'click' | 'confirm' | 'back' | 'pageTurn' | 'error';
+export type TrackName = 'title' | 'hub';
+
+/**
+ * Fully procedural audio (decision Q-01): every sound is synthesised with WebAudio.
+ * The engine is inert until `unlock()` is called from a user gesture (autoplay policy).
+ */
+export class AudioEngine {
+  private ctx: AudioContext | undefined;
+  private master!: GainNode;
+  private musicBus!: GainNode;
+  private sfxBus!: GainNode;
+  private reverb!: ConvolverNode;
+  private noiseBuffer!: AudioBuffer;
+  private musicTimer: ReturnType<typeof setInterval> | undefined;
+  private musicGain: GainNode | undefined;
+  private volumes = { master: 0.8, music: 0.6, sfx: 0.8 };
+
+  get ready(): boolean {
+    return this.ctx !== undefined && this.ctx.state === 'running';
+  }
+
+  /** Must be called from a user gesture handler. Safe to call repeatedly. */
+  async unlock(): Promise<void> {
+    if (typeof AudioContext === 'undefined') return;
+    if (!this.ctx) this.build(new AudioContext({ latencyHint: 'interactive' }));
+    if (this.ctx!.state === 'suspended') await this.ctx!.resume();
+  }
+
+  applySettings(s: Settings): void {
+    this.volumes = { master: s.masterVolume, music: s.musicVolume, sfx: s.sfxVolume };
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.master.gain.setTargetAtTime(this.volumes.master, t, 0.05);
+    this.musicBus.gain.setTargetAtTime(this.volumes.music * 0.5, t, 0.05);
+    this.sfxBus.gain.setTargetAtTime(this.volumes.sfx, t, 0.05);
+  }
+
+  private build(ctx: AudioContext): void {
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.connect(ctx.destination);
+    this.musicBus = ctx.createGain();
+    this.sfxBus = ctx.createGain();
+    this.musicBus.connect(this.master);
+    this.sfxBus.connect(this.master);
+
+    // Generated reverb: exponentially decaying stereo noise impulse ("a big quiet library").
+    this.reverb = ctx.createConvolver();
+    this.reverb.buffer = this.makeImpulse(3.2, 2.4);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.35;
+    this.reverb.connect(wet).connect(this.master);
+
+    // One second of white noise reused by percussive SFX.
+    this.noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const ch = this.noiseBuffer.getChannelData(0);
+    const rng = new Rng('noise');
+    for (let i = 0; i < ch.length; i++) ch[i] = rng.next() * 2 - 1;
+
+    this.applySettings({
+      masterVolume: this.volumes.master,
+      musicVolume: this.volumes.music,
+      sfxVolume: this.volumes.sfx,
+    } as Settings);
+  }
+
+  private makeImpulse(seconds: number, decay: number): AudioBuffer {
+    const ctx = this.ctx!;
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    const rng = new Rng('impulse');
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (rng.next() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+
+  // ---------------------------------------------------------------- SFX
+
+  play(name: SfxName): void {
+    if (!this.ready) return;
+    const ctx = this.ctx!;
+    const t = ctx.currentTime + 0.005;
+    switch (name) {
+      case 'hover':
+        this.blip(t, 1760, 0.025, 0.05, 'sine');
+        break;
+      case 'click': // quill tap: tiny noise tick + soft wooden blip
+        this.noise(t, 0.03, 4000, 0.18, 'highpass');
+        this.blip(t, 660, 0.06, 0.12, 'triangle');
+        break;
+      case 'confirm': // two-note music-box chime
+        this.chime(t, 81, 0.25);
+        this.chime(t + 0.09, 86, 0.25);
+        break;
+      case 'back':
+        this.chime(t, 81, 0.18);
+        this.chime(t + 0.08, 76, 0.18);
+        break;
+      case 'pageTurn': // band-passed noise swept upward = paper
+        this.noise(t, 0.32, 1200, 0.22, 'bandpass', 3800);
+        break;
+      case 'error':
+        this.blip(t, 110, 0.18, 0.3, 'sine', 70);
+        break;
+    }
+  }
+
+  private envGain(t: number, attack: number, dur: number, peak: number, dest: AudioNode): GainNode {
+    const g = this.ctx!.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(dest);
+    return g;
+  }
+
+  private blip(
+    t: number,
+    hz: number,
+    dur: number,
+    peak: number,
+    type: OscillatorType,
+    endHz?: number,
+  ) {
+    const o = this.ctx!.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(hz, t);
+    if (endHz) o.frequency.exponentialRampToValueAtTime(endHz, t + dur);
+    o.connect(this.envGain(t, 0.004, dur, peak, this.sfxBus));
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  private chime(t: number, midi: number, peak: number) {
+    const ctx = this.ctx!;
+    const dur = 1.1;
+    const g = this.envGain(t, 0.003, dur, peak, this.sfxBus);
+    g.connect(this.reverb);
+    // Fundamental plus an inharmonic partial gives a bell-ish music-box tone.
+    for (const [mult, amp] of [
+      [1, 1],
+      [2.76, 0.25],
+      [5.4, 0.08],
+    ] as const) {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      og.gain.value = amp;
+      o.frequency.value = midiToHz(midi) * mult;
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(t + dur);
+    }
+  }
+
+  private noise(
+    t: number,
+    dur: number,
+    hz: number,
+    peak: number,
+    type: BiquadFilterType,
+    endHz?: number,
+  ) {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.setValueAtTime(hz, t);
+    if (endHz) f.frequency.exponentialRampToValueAtTime(endHz, t + dur);
+    f.Q.value = 0.8;
+    src.connect(f).connect(this.envGain(t, 0.01, dur, peak, this.sfxBus));
+    src.start(t, new Rng(`n${t}`).range(0, 0.6));
+    src.stop(t + dur + 0.02);
+  }
+
+  // ---------------------------------------------------------------- Music
+
+  /** Start a generative track; crossfades from any current track. */
+  playMusic(track: TrackName): void {
+    if (!this.ready) return;
+    this.stopMusic(1.5);
+    const ctx = this.ctx!;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+    bus.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 3);
+    bus.connect(this.musicBus);
+    bus.connect(this.reverb);
+    this.musicGain = bus;
+
+    const bpm = track === 'title' ? 66 : 72;
+    const beat = 60 / bpm;
+    const rng = new Rng(`music:${track}:${Math.floor(ctx.currentTime)}`);
+    let chordIndex = 0;
+    let nextChordAt = ctx.currentTime + 0.2;
+
+    // Lookahead scheduler: queue one chord's worth of audio ahead of time.
+    const schedule = () => {
+      while (nextChordAt < ctx.currentTime + 2) {
+        const chord = TITLE_PROGRESSION[chordIndex % TITLE_PROGRESSION.length] as Chord;
+        this.pad(bus, nextChordAt, chord, chord.beats * beat);
+        for (const n of generatePhrase(rng, chord, track === 'title' ? 0.4 : 0.55))
+          this.musicBoxNote(bus, nextChordAt + n.beat * beat, n.midi, n.velocity);
+        nextChordAt += chord.beats * beat;
+        chordIndex++;
+      }
+    };
+    schedule();
+    this.musicTimer = setInterval(schedule, 250);
+  }
+
+  stopMusic(fade = 1): void {
+    if (this.musicTimer !== undefined) clearInterval(this.musicTimer);
+    this.musicTimer = undefined;
+    const g = this.musicGain;
+    if (g && this.ctx) {
+      const t = this.ctx.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+      setTimeout(() => g.disconnect(), (fade + 0.2) * 1000);
+    }
+    this.musicGain = undefined;
+  }
+
+  /** Warm detuned pad: two slightly detuned triangles per note through a slow lowpass. */
+  private pad(dest: AudioNode, t: number, chord: Chord, dur: number) {
+    const ctx = this.ctx!;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(500, t);
+    f.frequency.linearRampToValueAtTime(1400, t + dur * 0.5);
+    f.frequency.linearRampToValueAtTime(600, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.06, t + dur * 0.3);
+    g.gain.setValueAtTime(0.06, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.2);
+    f.connect(g).connect(dest);
+    for (const n of chord.notes)
+      for (const detune of [-6, 7]) {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = midiToHz(n);
+        o.detune.value = detune;
+        o.connect(f);
+        o.start(t);
+        o.stop(t + dur + 1.3);
+      }
+  }
+
+  private musicBoxNote(dest: AudioNode, t: number, midi: number, vel: number) {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09 * vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    g.connect(dest);
+    for (const [mult, amp] of [
+      [1, 1],
+      [3.01, 0.12],
+    ] as const) {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      og.gain.value = amp;
+      o.type = 'sine';
+      o.frequency.value = midiToHz(midi) * mult;
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(t + 1.7);
+    }
+  }
+}
+
+export const audio = new AudioEngine();

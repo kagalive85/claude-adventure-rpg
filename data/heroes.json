@@ -1,0 +1,432 @@
+[
+  {
+    "id": "corvina",
+    "name": "Dame Corvina Ashmantle",
+    "title": "The Oathbreaker",
+    "rarity": "legend",
+    "ink": "stone",
+    "role": "vanguard",
+    "volume": "aurelian",
+    "range": "melee",
+    "profile": {
+      "hp": 1.1,
+      "atk": 0.95,
+      "def": 1.1,
+      "spd": 0.95
+    },
+    "ultAI": "defensive",
+    "duets": ["lysande", "bastian"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "1-14"
+    }
+  },
+  {
+    "id": "bastian",
+    "name": "Sir Bastian Fairweather",
+    "title": "The Thrice-Victorious",
+    "rarity": "epic",
+    "ink": "flame",
+    "role": "striker",
+    "volume": "aurelian",
+    "range": "melee",
+    "profile": {
+      "hp": 1.0,
+      "atk": 1.05,
+      "def": 1.0,
+      "spd": 1.0
+    },
+    "ultAI": "burst",
+    "duets": ["pip", "corvina"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "P-1"
+    }
+  },
+  {
+    "id": "lysande",
+    "name": "Lysande of the Seven Bells",
+    "title": "The Bell-Abbess",
+    "rarity": "epic",
+    "ink": "storm",
+    "role": "support",
+    "volume": "aurelian",
+    "range": "ranged",
+    "profile": {
+      "hp": 1.0,
+      "atk": 1.0,
+      "def": 1.05,
+      "spd": 1.0
+    },
+    "ultAI": "heal",
+    "duets": ["corvina"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "1-6"
+    }
+  },
+  {
+    "id": "pip",
+    "name": "Pip Tallow",
+    "title": "The Squire in the Footnotes",
+    "rarity": "tale",
+    "ink": "wild",
+    "role": "warden",
+    "volume": "aurelian",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.95,
+      "atk": 0.95,
+      "def": 1.0,
+      "spd": 1.1
+    },
+    "ultAI": "control",
+    "duets": ["bastian"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "P-2"
+    }
+  },
+  {
+    "id": "thessaly",
+    "name": "Thessaly Thornwhistle",
+    "title": "The Witch of the Thornwood",
+    "rarity": "legend",
+    "ink": "wild",
+    "role": "arcanist",
+    "volume": "wildsong",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.95,
+      "atk": 1.1,
+      "def": 0.95,
+      "spd": 1.0
+    },
+    "ultAI": "burst",
+    "duets": ["hasp", "rook"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "rook",
+    "name": "Rook Vantasel",
+    "title": "Who Shot the Storm",
+    "rarity": "epic",
+    "ink": "storm",
+    "role": "striker",
+    "volume": "wildsong",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.9,
+      "atk": 1.1,
+      "def": 0.9,
+      "spd": 1.05
+    },
+    "ultAI": "burst",
+    "duets": ["thessaly", "mourn"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "mossbelly",
+    "name": "Mossbelly",
+    "title": "Keeper of Puddlewick Bridge",
+    "rarity": "tale",
+    "ink": "stone",
+    "role": "vanguard",
+    "volume": "wildsong",
+    "range": "melee",
+    "profile": {
+      "hp": 1.15,
+      "atk": 0.85,
+      "def": 1.05,
+      "spd": 0.9
+    },
+    "ultAI": "defensive",
+    "duets": ["fennick"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "1-3"
+    }
+  },
+  {
+    "id": "fennick",
+    "name": "Fennick Dew",
+    "title": "The Dewdrop Physician",
+    "rarity": "tale",
+    "ink": "tide",
+    "role": "support",
+    "volume": "wildsong",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.9,
+      "atk": 1.0,
+      "def": 0.95,
+      "spd": 1.1
+    },
+    "ultAI": "heal",
+    "duets": ["mossbelly"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "2-5"
+    }
+  },
+  {
+    "id": "maren",
+    "name": "Captain Maren Saltgrave",
+    "title": "Queen of the Drowned Lanes",
+    "rarity": "legend",
+    "ink": "tide",
+    "role": "striker",
+    "volume": "tidebound",
+    "range": "melee",
+    "profile": {
+      "hp": 1.0,
+      "atk": 1.1,
+      "def": 0.95,
+      "spd": 1.05
+    },
+    "ultAI": "burst",
+    "duets": ["hrolf", "ondine", "brannoc"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "hrolf",
+    "name": "Hrolf Skaldsson",
+    "title": "The Skald Without a Saga",
+    "rarity": "epic",
+    "ink": "storm",
+    "role": "support",
+    "volume": "tidebound",
+    "range": "ranged",
+    "profile": {
+      "hp": 1.1,
+      "atk": 0.95,
+      "def": 1.0,
+      "spd": 0.95
+    },
+    "ultAI": "asap",
+    "duets": ["maren"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "ondine",
+    "name": "Ondine Ninth-Wave",
+    "title": "The Drowned Girl",
+    "rarity": "epic",
+    "ink": "tide",
+    "role": "arcanist",
+    "volume": "tidebound",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.95,
+      "atk": 1.05,
+      "def": 0.95,
+      "spd": 1.0
+    },
+    "ultAI": "burst",
+    "duets": ["maren"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "2-10"
+    }
+  },
+  {
+    "id": "brannoc",
+    "name": "Brannoc the Unsunk",
+    "title": "The Oarsman Who Would Not Drown",
+    "rarity": "tale",
+    "ink": "stone",
+    "role": "warden",
+    "volume": "tidebound",
+    "range": "ranged",
+    "profile": {
+      "hp": 1.1,
+      "atk": 0.95,
+      "def": 1.05,
+      "spd": 0.9
+    },
+    "ultAI": "control",
+    "duets": ["maren"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "2-3"
+    }
+  },
+  {
+    "id": "sahrazad",
+    "name": "Sahrazad Vey",
+    "title": "The Lamp-Scholar",
+    "rarity": "legend",
+    "ink": "flame",
+    "role": "arcanist",
+    "volume": "ember",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.9,
+      "atk": 1.15,
+      "def": 0.9,
+      "spd": 1.0
+    },
+    "ultAI": "burst",
+    "duets": ["ahzar", "kasimir"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "kasimir",
+    "name": "Kasimir Glassbinder",
+    "title": "The Man in Two Mirrors",
+    "rarity": "epic",
+    "ink": "stone",
+    "role": "warden",
+    "volume": "ember",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.95,
+      "atk": 1.0,
+      "def": 1.0,
+      "spd": 1.05
+    },
+    "ultAI": "control",
+    "duets": ["sahrazad"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "ahzar",
+    "name": "Ahzar the Sun-Hound",
+    "title": "Warden of the Lion Gate",
+    "rarity": "epic",
+    "ink": "flame",
+    "role": "vanguard",
+    "volume": "ember",
+    "range": "melee",
+    "profile": {
+      "hp": 1.1,
+      "atk": 1.0,
+      "def": 1.05,
+      "spd": 0.95
+    },
+    "ultAI": "defensive",
+    "duets": ["sahrazad"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "tamsin",
+    "name": "Tamsin Quickcoin",
+    "title": "Thief of Shadows",
+    "rarity": "tale",
+    "ink": "wild",
+    "role": "striker",
+    "volume": "ember",
+    "range": "melee",
+    "profile": {
+      "hp": 0.9,
+      "atk": 1.05,
+      "def": 0.9,
+      "spd": 1.15
+    },
+    "ultAI": "asap",
+    "duets": ["hasp"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "3-6"
+    }
+  },
+  {
+    "id": "gloam",
+    "name": "Mister Gloam",
+    "title": "The Lantern Man",
+    "rarity": "legend",
+    "ink": "storm",
+    "role": "warden",
+    "volume": "hollow",
+    "range": "ranged",
+    "profile": {
+      "hp": 1.0,
+      "atk": 1.0,
+      "def": 1.0,
+      "spd": 1.1
+    },
+    "ultAI": "control",
+    "duets": ["wick"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "hasp",
+    "name": "Granny Hasp",
+    "title": "The Kettle Crone",
+    "rarity": "epic",
+    "ink": "wild",
+    "role": "arcanist",
+    "volume": "hollow",
+    "range": "ranged",
+    "profile": {
+      "hp": 1.05,
+      "atk": 1.05,
+      "def": 0.95,
+      "spd": 0.9
+    },
+    "ultAI": "burst",
+    "duets": ["thessaly", "tamsin"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  },
+  {
+    "id": "wick",
+    "name": "Little Wick",
+    "title": "The Candle Child",
+    "rarity": "tale",
+    "ink": "flame",
+    "role": "support",
+    "volume": "hollow",
+    "range": "ranged",
+    "profile": {
+      "hp": 0.85,
+      "atk": 1.0,
+      "def": 0.95,
+      "spd": 1.1
+    },
+    "ultAI": "heal",
+    "duets": ["gloam"],
+    "acquisition": {
+      "kind": "story",
+      "stage": "3-9"
+    }
+  },
+  {
+    "id": "mourn",
+    "name": "Mourn",
+    "title": "The Scarecrow Who Wept",
+    "rarity": "tale",
+    "ink": "tide",
+    "role": "vanguard",
+    "volume": "hollow",
+    "range": "melee",
+    "profile": {
+      "hp": 1.15,
+      "atk": 0.85,
+      "def": 1.0,
+      "spd": 0.95
+    },
+    "ultAI": "defensive",
+    "duets": ["rook"],
+    "acquisition": {
+      "kind": "recall"
+    }
+  }
+]

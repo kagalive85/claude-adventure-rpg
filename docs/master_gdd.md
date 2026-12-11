@@ -1,7 +1,7 @@
 # THE UNWRITTEN SAGA — Master Game Design Document
 
-> Working title: **The Unwritten Saga** (subtitle candidate: *Loremender*)
-> Status: Pre-production, documentation baseline v1.0
+> Title: **The Unwritten Saga** (D-29)
+> Status: Production, milestone M1 (Foundations) complete
 > Genre: Narrative-driven idle auto-battler / hero collector (web)
 > Inspiration: *Demian Saga* (formation auto-battles, story-forward hero collection), idle RPGs
 
@@ -156,4 +156,4 @@ docs/
 
 ## 13. Open Questions
 
-Tracked in `truth/decisions_log.md` §3. These include audio direction, fonts, the final title and localisation.
+Tracked in `truth/decisions_log.md` §3. All founding questions are resolved (D-29 to D-31).
