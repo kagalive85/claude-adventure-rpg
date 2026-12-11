@@ -3,9 +3,12 @@ import { t } from '../core/i18n';
 import { Button } from './components/Button';
 import { Dialog } from './components/Dialog';
 import { useServices, useSignal } from './hooks';
+import { BattleHud } from './screens/BattleHud';
 import { HubScreen } from './screens/HubScreen';
+import { PrepScreen } from './screens/PrepScreen';
 import { SavesDialog } from './screens/SavesDialog';
 import { SettingsDialog } from './screens/SettingsDialog';
+import { StoryScreen } from './screens/StoryScreen';
 import { TitleScreen } from './screens/TitleScreen';
 import { toasts } from './toast';
 
@@ -24,6 +27,9 @@ export function App() {
     <>
       {screen === 'title' && <TitleScreen {...nav} />}
       {screen === 'hub' && <HubScreen {...nav} />}
+      {screen === 'story' && <StoryScreen />}
+      {screen === 'prep' && <PrepScreen />}
+      {screen === 'battle' && <BattleHud />}
       {overlay === 'saves' && <SavesDialog onClose={close} />}
       {overlay === 'settings' && <SettingsDialog onClose={close} />}
       {loadError && (

@@ -50,6 +50,12 @@ The record of every direction decision. Add new entries at the bottom of §2. Ne
 | D-37 | Performance gate in CI is rig-update CPU time with 12 animated rigs (< 4 ms/frame), not wall-clock fps | Headless CI renders on a software GPU (SwiftShader) where even an empty full-screen sky misses 60 fps; real fps is checked by hand in the Rig Lab HUD |
 | D-38 | Background recipes: runs of static layers are cached as one texture each; only drifting layers (fog) stay live | Cuts full-screen overdraw from 11 layers to about 3, which is what bounds integrated GPUs |
 | D-39 | Developer **Rig Lab** page (`lab.html`) ships with the build | Lets art be reviewed in a browser with no tooling; also the target of the M2 automated checks |
+| D-40 | Skills are data: a small **effect DSL** (`damage`, `heal`, `shield`, `status`, `cleanse`, `stack`, `consumeStacks`, `ink`) with named target selectors, interpreted by the sim. Ultimates fire at a fixed hit frame (0.6 of the cast) | New heroes need data, not sim code; `validateBattle` catches bad references at build time. The renderer times the attack clip so its hit lands on the sim hit frame |
+| D-41 | Enemy defs may carry a **`statMult`** that overrides the tier multiplier per stat (hp/atk/def) | Bosses need shapes the tier table can't express (the Blot-Hulk: lots of HP, gentle hits) |
+| D-42 | **Prologue battles use story-fixed parties and levels** (Bastian L3–5, Pip L4–5) and tutorial hints; P-1 locks the formation | The prologue teaches; it must not depend on the player's roster. Target from the harness: ≥ 90% Auto win rate on P-1..P-3 (measured 100 / 100 / 94%) |
+| D-43 | Battle **golden tests** hash the full event stream (cyrb53, numbers rounded to 3 dp) for fixed seeds and inputs. Any change to sim code or battle data that moves a hash needs a deliberate `npx vitest run tests/golden.test.ts -u` | Catches accidental behaviour changes, keeps intended ones explicit in review |
+| D-44 | Ally Ultimate **cut-ins freeze battle time for 0.6 s**; off when Reduce Motion is on. Opening the battle log pauses the battle | The cut-in is the payoff for a manual Ult, but it must never cost the player time or hide a telegraph |
+| D-45 | Deferred from M3: Volume tier-4 resonance effects and Wildsong regen (stat bonuses only for now); per-hero kits beyond Bastian and Pip arrive with their chapters | Only the prologue cast fights in M3 |
 
 ## 3. Open Questions
 

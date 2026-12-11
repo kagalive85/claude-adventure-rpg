@@ -1,14 +1,43 @@
 {
   "ticksPerSecond": 30,
   "roleBase": {
-    "vanguard": { "hp": 900, "atk": 60, "def": 70, "spd": 92 },
-    "striker": { "hp": 620, "atk": 95, "def": 40, "spd": 105 },
-    "arcanist": { "hp": 520, "atk": 105, "def": 32, "spd": 98 },
-    "warden": { "hp": 680, "atk": 75, "def": 50, "spd": 102 },
-    "support": { "hp": 600, "atk": 70, "def": 45, "spd": 100 }
+    "vanguard": {
+      "hp": 900,
+      "atk": 60,
+      "def": 70,
+      "spd": 92
+    },
+    "striker": {
+      "hp": 620,
+      "atk": 95,
+      "def": 40,
+      "spd": 105
+    },
+    "arcanist": {
+      "hp": 520,
+      "atk": 105,
+      "def": 32,
+      "spd": 98
+    },
+    "warden": {
+      "hp": 680,
+      "atk": 75,
+      "def": 50,
+      "spd": 102
+    },
+    "support": {
+      "hp": 600,
+      "atk": 70,
+      "def": 45,
+      "spd": 100
+    }
   },
   "levelGrowth": 0.08,
-  "rarityMult": { "tale": 1.0, "epic": 1.12, "legend": 1.25 },
+  "rarityMult": {
+    "tale": 1.0,
+    "epic": 1.12,
+    "legend": 1.25
+  },
   "starMult": [1.0, 1.1, 1.22, 1.36, 1.52, 1.7],
   "baseCrit": 0.1,
   "baseCritDmg": 1.5,
@@ -25,8 +54,141 @@
     "storm": "tide",
     "tide": "flame"
   },
-  "inkGain": { "basic": 15, "skill": 10, "damageTakenScale": 40, "kill": 10, "perSecond": 2 },
+  "inkGain": {
+    "basic": 15,
+    "skill": 10,
+    "damageTakenScale": 40,
+    "kill": 10,
+    "perSecond": 2
+  },
   "waveInkCarry": 0.5,
   "waveTimeLimitSec": 90,
-  "bossTimeLimitSec": 150
+  "bossTimeLimitSec": 150,
+  "actions": {
+    "basicCast": 0.5,
+    "skillCast": 0.8,
+    "ultCast": 0.7,
+    "hitFrame": 0.6,
+    "initialCooldownFrac": 0.5
+  },
+  "agMax": 100,
+  "startAgMax": 30,
+  "defK": {
+    "base": 300,
+    "perLevel": 10
+  },
+  "variance": [0.95, 1.05],
+  "modsClamp": [0.2, 3],
+  "debuffChance": [0.15, 1],
+  "smudgedRandomChance": 0.2,
+  "waveTransitionSec": 1,
+  "tierMult": {
+    "minion": 0.6,
+    "standard": 1,
+    "elite": 1.8,
+    "boss": 1.6
+  },
+  "bossHpMult": 8,
+  "bossControl": {
+    "durationMult": 0.5,
+    "immunitySec": 4
+  },
+  "bossTelegraphSec": 1.5,
+  "duet": {
+    "atk": 0.05,
+    "hp": 0.05
+  },
+  "elementalAccord": [
+    {
+      "count": 3,
+      "atk": 0.08
+    },
+    {
+      "count": 5,
+      "atk": 0.15
+    }
+  ],
+  "volumeResonance": {
+    "aurelian": [
+      {
+        "count": 2,
+        "stats": {
+          "def": 0.1
+        }
+      },
+      {
+        "count": 3,
+        "stats": {
+          "def": 0.15
+        }
+      },
+      {
+        "count": 4,
+        "stats": {
+          "def": 0.2
+        }
+      }
+    ],
+    "wildsong": [
+      {
+        "count": 3,
+        "stats": {
+          "eff": 0.1
+        }
+      }
+    ],
+    "tidebound": [
+      {
+        "count": 2,
+        "stats": {
+          "hp": 0.08
+        }
+      },
+      {
+        "count": 3,
+        "stats": {
+          "inkGain": 0.1
+        }
+      }
+    ],
+    "ember": [
+      {
+        "count": 2,
+        "stats": {
+          "atk": 0.08
+        }
+      },
+      {
+        "count": 3,
+        "stats": {
+          "cdmg": 0.12
+        }
+      }
+    ],
+    "hollow": [
+      {
+        "count": 2,
+        "stats": {
+          "res": 0.1
+        }
+      },
+      {
+        "count": 3,
+        "stats": {
+          "spd": 0.1
+        }
+      }
+    ]
+  },
+  "autoUlt": {
+    "healAnyBelow": 0.6,
+    "healTwoBelow": 0.8,
+    "defensiveBelow": 0.5,
+    "burstHoldSec": 3
+  },
+  "mvp": {
+    "damage": 1,
+    "healing": 1,
+    "mitigation": 0.5
+  }
 }

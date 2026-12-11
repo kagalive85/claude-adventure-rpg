@@ -187,18 +187,23 @@ export class RigView implements Actor {
     const brow = this.faceLib.brows[ex.brows]!;
     this.place(
       this.face.browR,
-      this.bake(`face:brow:${ex.brows}`, brow.shapes),
+      this.bake(`${this.def.id}:face:brow:${ex.brows}`, brow.shapes),
       face.eyeSpacing / 2,
       face.browY,
     );
     this.place(
       this.face.browL,
-      this.bake(`face:brow:${ex.brows}`, brow.shapes, brow.mirror),
+      this.bake(`${this.def.id}:face:brow:${ex.brows}`, brow.shapes, brow.mirror),
       -face.eyeSpacing / 2,
       face.browY,
     );
     const mouth = this.faceLib.mouths[ex.mouth]!;
-    this.place(this.face.mouth, this.bake(`face:mouth:${ex.mouth}`, mouth.shapes), 0, face.mouthY);
+    this.place(
+      this.face.mouth,
+      this.bake(`${this.def.id}:face:mouth:${ex.mouth}`, mouth.shapes),
+      0,
+      face.mouthY,
+    );
 
     for (const s of this.face.extras) s.destroy();
     this.face.extras = [];
@@ -206,7 +211,7 @@ export class RigView implements Actor {
       const extra = this.faceLib.extras[name]!;
       const s = new Sprite();
       this.face.container.addChild(s);
-      this.place(s, this.bake(`face:extra:${name}`, extra.shapes), 0, 0);
+      this.place(s, this.bake(`${this.def.id}:face:extra:${name}`, extra.shapes), 0, 0);
       this.face.extras.push(s);
     }
   }
@@ -220,13 +225,13 @@ export class RigView implements Actor {
     const eye = this.faceLib.eyes[variant]!;
     this.place(
       this.face.eyeR,
-      this.bake(`face:eye:${variant}`, eye.shapes),
+      this.bake(`${this.def.id}:face:eye:${variant}`, eye.shapes),
       face.eyeSpacing / 2,
       face.eyeY,
     );
     this.place(
       this.face.eyeL,
-      this.bake(`face:eye:${variant}`, eye.shapes, eye.mirror),
+      this.bake(`${this.def.id}:face:eye:${variant}`, eye.shapes, eye.mirror),
       -face.eyeSpacing / 2,
       face.eyeY,
     );

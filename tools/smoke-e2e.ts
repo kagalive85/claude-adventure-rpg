@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 // Playwright is resolved from the environment (not a project dependency).
 // Minimal structural types so this script typechecks without Playwright installed.
 interface Locator {
-  waitFor(): Promise<void>;
+  waitFor(opts?: { timeout?: number; state?: 'visible' | 'hidden' }): Promise<void>;
   click(): Promise<void>;
   getByText(text: string): Locator;
 }
@@ -109,6 +109,73 @@ async function main(): Promise<void> {
   await page.getByTestId('open-settings').click();
   await page.getByTestId('settings').waitFor();
   await snap('04-settings');
+  await page.keyboard.press('Escape');
+
+  // ── M3: Prologue battles ──
+  await page.getByTestId('continue').click();
+  await page.getByTestId('hub-story').click();
+  await page.getByTestId('story').waitFor();
+  await page.waitForTimeout(600);
+  await snap('05-story');
+  await page.getByTestId('stage-P-1').click();
+  await page.getByTestId('prep').waitFor();
+  await snap('06-prep-p1');
+  await page.getByTestId('start-battle').click();
+  await page.getByTestId('battle').waitFor();
+  await page.waitForTimeout(2500);
+  await snap('20-battle-p1');
+  await page.getByTestId('battle-speed').click();
+  await page.getByTestId('battle-speed').click(); // 3×
+  await page.getByTestId('results').waitFor({ timeout: 40000 });
+  await snap('21-results-p1');
+  await page.getByTestId('results-continue').click();
+
+  // P-2: formation swap, then a manual Ultimate.
+  await page.getByTestId('stage-P-2').click();
+  await page.getByTestId('prep').waitFor();
+  await page.getByTestId('cell-1-1').click(); // pick Pip
+  await page.getByTestId('cell-2-1').click(); // move to lane 2 back row
+  await snap('07-prep-p2');
+  await page.getByTestId('start-battle').click();
+  await page.getByTestId('battle').waitFor();
+  await page.getByTestId('battle-speed').click(); // 2×
+  await page.waitForFunction(() => !!document.querySelector('.portrait.ready'));
+  await snap('22-battle-p2-ready');
+  const which = (await page.evaluate(
+    "[...document.querySelectorAll('.portrait')].findIndex((p) => p.classList.contains('ready'))",
+  )) as number;
+  await page.keyboard.press(String(which + 1));
+  await page.waitForFunction(() => !!document.querySelector('.cut-in'));
+  await page.waitForTimeout(200);
+  await snap('23-battle-p2-cutin');
+  await page.getByTestId('battle-auto').click();
+  await page.getByTestId('battle-speed').click(); // 3×
+  await page.getByTestId('results').waitFor({ timeout: 60000 });
+  await snap('24-results-p2');
+  await page.getByTestId('results').getByText('Battle log').click();
+  await page.getByTestId('log-dialog').waitFor();
+  await snap('25-battle-log');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('results-continue').click();
+
+  // P-3: the boss, on Auto at 3×.
+  await page.getByTestId('stage-P-3').click();
+  await page.getByTestId('start-battle').click();
+  await page.getByTestId('battle').waitFor();
+  await page.getByTestId('battle-auto').click();
+  await page.getByTestId('battle-speed').click();
+  await page.getByTestId('battle-speed').click();
+  await page.getByTestId('boss-bar').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(2500);
+  await snap('26-battle-p3-boss');
+  await page.getByTestId('results').waitFor({ timeout: 90000 });
+  await snap('27-results-p3');
+  const stars = (await page.evaluate(
+    'JSON.stringify(window.__tus.game.save.value.progress.stageStars)',
+  )) as string;
+  console.log('prologue stars:', stars);
+  if (!stars.includes('P-1') || !stars.includes('P-2'))
+    throw new Error(`stars not saved: ${stars}`);
 
   // ---- M2: Rig Lab.
   await page.goto(`http://localhost:${PORT}/lab.html`);

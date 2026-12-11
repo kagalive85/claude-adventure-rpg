@@ -1,9 +1,31 @@
 import { Rng } from '../core/rng';
 import type { Settings } from '../core/save/schema';
-import { generatePhrase, midiToHz, TITLE_PROGRESSION, type Chord } from './theory';
+import {
+  BATTLE_PROGRESSION,
+  BATTLE_SCALE,
+  generatePhrase,
+  midiToHz,
+  TITLE_PROGRESSION,
+  type Chord,
+} from './theory';
 
-export type SfxName = 'hover' | 'click' | 'confirm' | 'back' | 'pageTurn' | 'error';
-export type TrackName = 'title' | 'hub';
+export type SfxName =
+  | 'hover'
+  | 'click'
+  | 'confirm'
+  | 'back'
+  | 'pageTurn'
+  | 'error'
+  | 'hit'
+  | 'crit'
+  | 'heal'
+  | 'ultReady'
+  | 'ult'
+  | 'death'
+  | 'telegraph'
+  | 'victory'
+  | 'defeat';
+export type TrackName = 'title' | 'hub' | 'battle';
 
 /**
  * Fully procedural audio (decision Q-01): every sound is synthesised with WebAudio.
@@ -109,6 +131,43 @@ export class AudioEngine {
       case 'error':
         this.blip(t, 110, 0.18, 0.3, 'sine', 70);
         break;
+      case 'hit': // ink slap: short thump + papery burst
+        this.blip(t, 180, 0.08, 0.22, 'sine', 70);
+        this.noise(t, 0.07, 2200, 0.16, 'bandpass', 900);
+        break;
+      case 'crit':
+        this.blip(t, 220, 0.12, 0.3, 'triangle', 60);
+        this.noise(t, 0.12, 5000, 0.2, 'highpass');
+        this.chime(t + 0.02, 93, 0.12);
+        break;
+      case 'heal':
+        this.chime(t, 86, 0.12);
+        this.chime(t + 0.07, 90, 0.1);
+        break;
+      case 'ultReady':
+        this.chime(t, 83, 0.16);
+        this.chime(t + 0.06, 88, 0.14);
+        this.chime(t + 0.12, 95, 0.12);
+        break;
+      case 'ult': // rising whoosh into a bright strike
+        this.noise(t, 0.45, 400, 0.25, 'bandpass', 6000);
+        this.blip(t + 0.4, 110, 0.35, 0.35, 'sawtooth', 40);
+        this.chime(t + 0.42, 90, 0.2);
+        break;
+      case 'death': // a page tearing away
+        this.noise(t, 0.4, 3000, 0.2, 'bandpass', 600);
+        this.blip(t, 300, 0.4, 0.08, 'sine', 120);
+        break;
+      case 'telegraph':
+        this.blip(t, 147, 0.25, 0.18, 'square', 140);
+        this.blip(t + 0.3, 147, 0.25, 0.18, 'square', 140);
+        break;
+      case 'victory':
+        [74, 78, 81, 86].forEach((m, i) => this.chime(t + i * 0.12, m, 0.22));
+        break;
+      case 'defeat':
+        [69, 65, 62].forEach((m, i) => this.chime(t + i * 0.25, m, 0.18));
+        break;
     }
   }
 
@@ -194,7 +253,8 @@ export class AudioEngine {
     bus.connect(this.reverb);
     this.musicGain = bus;
 
-    const bpm = track === 'title' ? 66 : 72;
+    const bpm = track === 'title' ? 66 : track === 'battle' ? 112 : 72;
+    const progression = track === 'battle' ? BATTLE_PROGRESSION : TITLE_PROGRESSION;
     const beat = 60 / bpm;
     const rng = new Rng(`music:${track}:${Math.floor(ctx.currentTime)}`);
     let chordIndex = 0;
@@ -203,10 +263,17 @@ export class AudioEngine {
     // Lookahead scheduler: queue one chord's worth of audio ahead of time.
     const schedule = () => {
       while (nextChordAt < ctx.currentTime + 2) {
-        const chord = TITLE_PROGRESSION[chordIndex % TITLE_PROGRESSION.length] as Chord;
+        const chord = progression[chordIndex % progression.length] as Chord;
         this.pad(bus, nextChordAt, chord, chord.beats * beat);
-        for (const n of generatePhrase(rng, chord, track === 'title' ? 0.4 : 0.55))
+        const battle = track === 'battle';
+        for (const n of generatePhrase(
+          rng,
+          chord,
+          track === 'title' ? 0.4 : battle ? 0.6 : 0.55,
+          battle ? BATTLE_SCALE : undefined,
+        ))
           this.musicBoxNote(bus, nextChordAt + n.beat * beat, n.midi, n.velocity);
+        if (battle) this.drums(bus, nextChordAt, chord.beats, beat);
         nextChordAt += chord.beats * beat;
         chordIndex++;
       }
@@ -227,6 +294,39 @@ export class AudioEngine {
       setTimeout(() => g.disconnect(), (fade + 0.2) * 1000);
     }
     this.musicGain = undefined;
+  }
+
+  /** Soft frame-drum pulse for battle: low thumps on 1 and 3, a brushed tick on the off-beats. */
+  private drums(dest: AudioNode, t: number, beats: number, beat: number) {
+    const ctx = this.ctx!;
+    for (let i = 0; i < beats; i++) {
+      const at = t + i * beat;
+      if (i % 2 === 0) {
+        const o = ctx.createOscillator();
+        o.frequency.setValueAtTime(95, at);
+        o.frequency.exponentialRampToValueAtTime(42, at + 0.25);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.32, at + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+        o.connect(g).connect(dest);
+        o.start(at);
+        o.stop(at + 0.32);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = 6000;
+      const g = ctx.createGain();
+      const off = at + beat / 2;
+      g.gain.setValueAtTime(0.0001, off);
+      g.gain.exponentialRampToValueAtTime(0.05, off + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, off + 0.06);
+      src.connect(f).connect(g).connect(dest);
+      src.start(off, (i * 0.137) % 0.5);
+      src.stop(off + 0.08);
+    }
   }
 
   /** Warm detuned pad: two slightly detuned triangles per note through a slow lowpass. */

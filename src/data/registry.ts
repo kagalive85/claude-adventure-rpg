@@ -1,5 +1,16 @@
 import heroesJson from '@data/heroes.json';
 import combatJson from '@data/balance/combat.json';
+import kitsJson from '@data/kits.json';
+import enemiesJson from '@data/enemies.json';
+import stagesJson from '@data/stages.json';
+import {
+  EnemyListSchema,
+  KitMapSchema,
+  StageListSchema,
+  type EnemyDef,
+  type KitDef,
+  type StageDef,
+} from './battleSchemas';
 import { CombatBalanceSchema, HeroListSchema, type CombatBalance, type HeroDef } from './schemas';
 
 /** Parsed, validated game content. Throws at boot if data is malformed. */
@@ -7,16 +18,47 @@ export interface ContentRegistry {
   heroes: ReadonlyMap<string, HeroDef>;
   heroList: readonly HeroDef[];
   combat: CombatBalance;
+  kits: Readonly<Record<string, KitDef>>;
+  enemies: ReadonlyMap<string, EnemyDef>;
+  stages: ReadonlyMap<string, StageDef>;
+  stageList: readonly StageDef[];
 }
 
-export function buildRegistry(raw: { heroes: unknown; combat: unknown }): ContentRegistry {
+export interface RawContent {
+  heroes: unknown;
+  combat: unknown;
+  kits?: unknown;
+  enemies?: unknown;
+  stages?: unknown;
+}
+
+export function buildRegistry(raw: RawContent): ContentRegistry {
   const heroList = HeroListSchema.parse(raw.heroes);
   const combat = CombatBalanceSchema.parse(raw.combat);
-  return { heroList, heroes: new Map(heroList.map((h) => [h.id, h])), combat };
+  const kits = KitMapSchema.parse(raw.kits ?? {});
+  const enemyList = EnemyListSchema.parse(raw.enemies ?? []);
+  const stageList = StageListSchema.parse(raw.stages ?? []);
+  return {
+    heroList,
+    heroes: new Map(heroList.map((h) => [h.id, h])),
+    combat,
+    kits,
+    enemies: new Map(enemyList.map((e) => [e.id, e])),
+    stages: new Map(stageList.map((s) => [s.id, s])),
+    stageList,
+  };
 }
+
+export const RAW_CONTENT: RawContent = {
+  heroes: heroesJson,
+  combat: combatJson,
+  kits: kitsJson,
+  enemies: enemiesJson,
+  stages: stagesJson,
+};
 
 let cached: ContentRegistry | undefined;
 export function content(): ContentRegistry {
-  cached ??= buildRegistry({ heroes: heroesJson, combat: combatJson });
+  cached ??= buildRegistry(RAW_CONTENT);
   return cached;
 }

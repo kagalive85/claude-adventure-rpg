@@ -16,6 +16,7 @@ import { IndexedDbStorage, MemoryStorage, type KeyValueStorage } from './core/sa
 import { content } from './data/registry';
 import { PALETTE } from './render/palette';
 import { SceneManager } from './render/pixi/sceneManager';
+import { BattleScene } from './render/battle/BattleScene';
 import { HubScene } from './render/scenes/HubScene';
 import { TitleScene } from './render/scenes/TitleScene';
 import { App } from './ui/App';
@@ -69,14 +70,27 @@ async function boot(): Promise<void> {
   const hubScene = new HubScene();
 
   const storage = await openStorage();
-  const game = new Game(new SaveManager(storage, systemClock), systemClock, randomSeed);
+  const game = new Game(new SaveManager(storage, systemClock), systemClock, randomSeed, content);
 
   // Reactive wiring: screen → scene + music; settings → audio, motion, document classes.
+  const musicFor = (screen: string) =>
+    screen === 'battle' ? 'battle' : screen === 'title' || screen === 'boot' ? 'title' : 'hub';
+  let battleScene: BattleScene | null = null;
   effect(() => {
     const screen = game.screen.value;
-    if (screen === 'title') void scenes.show(titleScene);
-    if (screen === 'hub') void scenes.show(hubScene);
-    if (audio.ready && screen !== 'boot') audio.playMusic(screen === 'hub' ? 'hub' : 'title');
+    const session = game.session.value;
+    const old = battleScene;
+    if (screen === 'battle' && session) {
+      if (!old || old.session !== session) {
+        battleScene = new BattleScene(session, audio);
+        void scenes.show(battleScene).then(() => old?.destroy());
+      }
+    } else {
+      battleScene = null;
+      if (screen === 'title') void scenes.show(titleScene).then(() => old?.destroy());
+      else if (screen !== 'boot') void scenes.show(hubScene).then(() => old?.destroy());
+    }
+    if (audio.ready && screen !== 'boot') audio.playMusic(musicFor(screen));
   });
   effect(() => {
     const s = game.settings.value;
@@ -94,7 +108,7 @@ async function boot(): Promise<void> {
     window.removeEventListener('keydown', unlock);
     await audio.unlock();
     audio.applySettings(game.settings.value);
-    audio.playMusic(game.screen.value === 'hub' ? 'hub' : 'title');
+    audio.playMusic(musicFor(game.screen.value));
   };
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);

@@ -39,6 +39,9 @@ export function HubScreen({
       <section class="panel hub-card">
         <h2>{t('hub.title')}</h2>
         <p>{t('hub.placeholder')}</p>
+        <Button variant="seal" sfx="confirm" onClick={() => game.openStory()} testId="hub-story">
+          {t('hub.story')}
+        </Button>
         <p class="muted">{t('hub.createdAt', { when: formatWhen(save.createdAt) })}</p>
         <Button sfx="back" onClick={() => void game.toTitle()} testId="to-title">
           {t('hub.toTitle')}

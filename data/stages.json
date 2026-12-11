@@ -1,0 +1,143 @@
+[
+  {
+    "id": "P-1",
+    "name": "The Lantern in the Fog",
+    "level": 1,
+    "background": "hollowmere_waystation",
+    "parTime": 10,
+    "formation": false,
+    "party": [
+      {
+        "hero": "bastian",
+        "level": 3,
+        "cell": [1, 0]
+      }
+    ],
+    "waves": [
+      {
+        "enemies": [
+          {
+            "enemy": "blot",
+            "cell": [0, 0]
+          },
+          {
+            "enemy": "blot",
+            "cell": [2, 0]
+          }
+        ]
+      }
+    ],
+    "hints": ["battle.hint.watch"]
+  },
+  {
+    "id": "P-2",
+    "name": "Not Important",
+    "level": 3,
+    "background": "hollowmere_waystation",
+    "parTime": 16,
+    "requires": "P-1",
+    "party": [
+      {
+        "hero": "bastian",
+        "level": 4,
+        "cell": [1, 0]
+      },
+      {
+        "hero": "pip",
+        "level": 4,
+        "cell": [1, 1]
+      }
+    ],
+    "waves": [
+      {
+        "enemies": [
+          {
+            "enemy": "blot",
+            "cell": [0, 0]
+          },
+          {
+            "enemy": "blot",
+            "cell": [2, 0]
+          }
+        ]
+      },
+      {
+        "enemies": [
+          {
+            "enemy": "blot",
+            "cell": [0, 0],
+            "ink": "wild"
+          },
+          {
+            "enemy": "blot",
+            "cell": [2, 0],
+            "ink": "wild"
+          },
+          {
+            "enemy": "splatter",
+            "cell": [1, 1]
+          }
+        ]
+      }
+    ],
+    "hints": ["battle.hint.formation", "battle.hint.ult"]
+  },
+  {
+    "id": "P-3",
+    "name": "Waystation",
+    "level": 4,
+    "boss": true,
+    "background": "hollowmere_waystation",
+    "parTime": 52,
+    "requires": "P-2",
+    "party": [
+      {
+        "hero": "bastian",
+        "level": 5,
+        "cell": [1, 0]
+      },
+      {
+        "hero": "pip",
+        "level": 5,
+        "cell": [0, 1]
+      }
+    ],
+    "waves": [
+      {
+        "enemies": [
+          {
+            "enemy": "blot",
+            "cell": [0, 0]
+          },
+          {
+            "enemy": "blot",
+            "cell": [2, 0]
+          },
+          {
+            "enemy": "blot",
+            "cell": [1, 1],
+            "ink": "wild"
+          }
+        ]
+      },
+      {
+        "enemies": [
+          {
+            "enemy": "blot_hulk",
+            "cell": [1, 0],
+            "level": 6
+          },
+          {
+            "enemy": "blot",
+            "cell": [0, 0]
+          },
+          {
+            "enemy": "blot",
+            "cell": [2, 0]
+          }
+        ]
+      }
+    ],
+    "hints": ["battle.hint.elements", "battle.hint.auto"]
+  }
+]

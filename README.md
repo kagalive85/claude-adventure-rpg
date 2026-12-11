@@ -2,7 +2,7 @@
 
 _A narrative-driven idle auto-battler for the web. The world is a book, its pages are running out, and the legends written to die are getting a second chance._
 
-**Status:** Milestone **M1 — Foundations** complete. The game boots to an animated title screen, starts and saves a tale, and enters a placeholder Scriptorium. See [docs/roadmap.md](docs/roadmap.md).
+**Status:** Milestone **M3 — Combat Vertical Slice** complete. Start a tale, open **Story** in the Scriptorium and fight the three Prologue battles (P-1..P-3, ending with the Blot-Hulk boss): formation prep, auto-battle with manual Ultimates, speed/auto/pause, results with stars and MVP, and a battle log. See [docs/roadmap.md](docs/roadmap.md).
 
 Every visual and every sound is generated in code: no image or audio files.
 
@@ -37,7 +37,13 @@ The top-right HUD shows fps, frame time and rig-update cost.
 | `npm run validate` | Content checks: data schemas, hero identity vs canon, roster balance, rigs/faces/clips, backgrounds |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
 | `npm run ci` | Everything CI runs except e2e |
-| `npm run e2e` | Playwright smoke test against a built `dist/`: game flow, plus Rig Lab silhouette and 12-rig stress checks (needs Playwright + Chromium available) |
+| `npm run e2e` | Playwright smoke test against a built `dist/`: game flow, the three Prologue battles (incl. a manual Ultimate), plus Rig Lab silhouette and 12-rig stress checks (needs Playwright + Chromium available). Pass a folder to save screenshots |
+| `npx tsx tools/balance.ts [runs]` | Balance harness: plays each Prologue stage headless over many seeds (Auto and no-Ult) and prints win rate, time, stars |
+| `npx vitest run tests/golden.test.ts -u` | Re-record the battle golden snapshots after an **intended** sim or battle-data change |
+
+### Battle controls
+
+`1`–`5` cast a glowing hero's Ultimate · `Space` pause · `A` Auto · `S` speed (1×/2×/3×) · `L` battle log. On the prep screen, click a hero then a cell to move them; `Enter` starts.
 
 ## Layout
 
@@ -49,10 +55,12 @@ src/render    PixiJS scene manager, generated textures, title and hub scenes
   rig/        rig schema, Canvas 2D part baker, humanoid RigView, BlobView, clips, silhouette metrics
   bg/         background recipe schema + parallax BackgroundView
   vfx/        ink-dissolve defeat effect
+  battle/     BattleScene: plays sim events back with rigs, HP bars, floating numbers, telegraphs
 src/lab       Rig Lab developer page (lab.html)
 src/ui        Preact menus layered over the canvas
-src/sim       headless battle simulation (M3; lint-enforced to stay free of render/DOM)
-data/         hero roster, balance numbers, strings; art/ holds rigs, faces, clips, backgrounds
+src/sim       headless, seeded battle simulation: stats, targeting, effect DSL, statuses, waves, replay + log
+              (lint-enforced to stay free of render/DOM/wall clock)
+data/         hero roster, kits, enemies, stages, balance numbers, strings; art/ holds rigs, faces, clips, backgrounds
 docs/         design: master GDD, canon (truth/), specs
 ```
 

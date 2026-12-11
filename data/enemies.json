@@ -1,0 +1,204 @@
+[
+  {
+    "id": "blot",
+    "name": "Blot",
+    "family": "blotlings",
+    "tier": "minion",
+    "role": "striker",
+    "range": "melee",
+    "ink": "stone",
+    "profile": {
+      "hp": 1.0,
+      "atk": 0.8,
+      "def": 1.0,
+      "spd": 1.0
+    },
+    "rig": "blot",
+    "scale": 1,
+    "kit": {
+      "basic": {
+        "id": "splash",
+        "name": "Splash",
+        "text": "100% damage.",
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "splatter",
+    "name": "Splatter",
+    "family": "blotlings",
+    "tier": "standard",
+    "role": "arcanist",
+    "range": "ranged",
+    "ink": "flame",
+    "profile": {
+      "hp": 0.9,
+      "atk": 0.8,
+      "def": 0.9,
+      "spd": 0.95
+    },
+    "rig": "blot",
+    "scale": 1.1,
+    "kit": {
+      "basic": {
+        "id": "ink_spit",
+        "name": "Ink Spit",
+        "text": "100% damage.",
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.0
+          }
+        ]
+      },
+      "skill": {
+        "id": "spatter",
+        "name": "Spatter",
+        "text": "120% damage; 60% chance to Smudge (crit \u221220%, 4 s).",
+        "cooldown": 8,
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.2
+          },
+          {
+            "kind": "status",
+            "status": "smudged",
+            "value": 0.2,
+            "duration": 4,
+            "chance": 0.6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "inkwisp",
+    "name": "Inkwisp",
+    "family": "blotlings",
+    "tier": "standard",
+    "role": "support",
+    "range": "ranged",
+    "ink": "storm",
+    "profile": {
+      "hp": 0.85,
+      "atk": 0.9,
+      "def": 0.9,
+      "spd": 1.0
+    },
+    "rig": "blot",
+    "scale": 0.8,
+    "kit": {
+      "basic": {
+        "id": "fizz",
+        "name": "Fizz",
+        "text": "80% damage.",
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 0.8
+          }
+        ]
+      },
+      "skill": {
+        "id": "mend_ink",
+        "name": "Mend Ink",
+        "text": "Heal the most hurt ally 150%.",
+        "cooldown": 9,
+        "target": "allyLowestHpPct",
+        "effects": [
+          {
+            "kind": "heal",
+            "mult": 1.5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "blot_hulk",
+    "name": "Blot-Hulk",
+    "family": "blotlings",
+    "tier": "boss",
+    "role": "vanguard",
+    "range": "melee",
+    "ink": "stone",
+    "profile": {
+      "hp": 1.1,
+      "atk": 1.0,
+      "def": 1.0,
+      "spd": 0.9
+    },
+    "rig": "blot",
+    "scale": 2.2,
+    "usesInk": true,
+    "kit": {
+      "basic": {
+        "id": "ink_fist",
+        "name": "Ink Fist",
+        "text": "100% damage.",
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.0
+          }
+        ]
+      },
+      "skill": {
+        "id": "slosh",
+        "name": "Slosh",
+        "text": "120% to the front row and Slow 25% (3 s).",
+        "cooldown": 9,
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.2,
+            "to": "frontRow"
+          },
+          {
+            "kind": "status",
+            "status": "slow",
+            "value": 0.25,
+            "duration": 3,
+            "to": "frontRow"
+          }
+        ]
+      },
+      "ult": {
+        "id": "spillover",
+        "name": "Spillover",
+        "text": "A wave of ink: 160% to every hero.",
+        "castTime": 1.0,
+        "effects": [
+          {
+            "kind": "damage",
+            "mult": 1.6,
+            "to": "allEnemies"
+          }
+        ]
+      }
+    },
+    "mechanics": [
+      {
+        "kind": "absorb",
+        "every": 10,
+        "family": "blotlings",
+        "healPct": 0.1,
+        "maxHpUpPct": 0.1,
+        "telegraph": 1.5,
+        "text": "The Blot-Hulk reaches for a Blotling\u2026"
+      }
+    ],
+    "statMult": {
+      "hp": 3.0,
+      "atk": 0.7,
+      "def": 1.0
+    }
+  }
+]

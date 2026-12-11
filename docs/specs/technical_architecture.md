@@ -83,6 +83,13 @@ Stack decision D-09: **TypeScript + PixiJS**. Client-only (D-14). This document 
 - **Skills are data:** a small effect DSL (`/data/skills`) of composable ops: `damage`, `heal`, `applyEffect`, `shield`, `taunt`, `displace`, `summon`, `modifyInk`, `cleanse`, `dispel`, `conditional`, `repeat`, `chain`. Hero-unique mechanics (Boast, Rimisak, Lure) are registered **named mechanics** implemented in code with unit tests.
 - **RNG:** `sfc32` seeded per battle; separate streams for combat, barks (render-only, not in sim), Recall and idle drops.
 
+### 4.1 As built (M3)
+- `src/sim/battle.ts` — `Battle`: fixed 30 ticks/s, `step()` advances one tick and appends `BattleEvent`s; player input is `queueUlt(slot)` / `setAuto(on)`, recorded with its tick so `runHeadless(setup, content, {inputs})` replays a battle exactly.
+- `src/sim/setup.ts` builds a `BattleSetup` from a stage + seed + formation; `src/sim/replay.ts` runs headless and hashes events; `src/sim/log.ts` turns events into readable log lines.
+- `src/core/battleSession.ts` — the real-time driver: steps the sim × speed, freezes for cut-ins, publishes HUD signals (portraits, boss bar, banners, end state). `Game` owns the session and records stars/recruits.
+- `src/render/battle/BattleScene.ts` subscribes to session events and animates them; it never reads sim state to decide outcomes.
+- Content: `data/kits.json`, `data/enemies.json`, `data/stages.json`, checked by Zod (`src/data/battleSchemas.ts`) and `src/data/validateBattle.ts`.
+
 ## 5. Data Contracts (shapes; Zod schemas to be written)
 
 ```ts

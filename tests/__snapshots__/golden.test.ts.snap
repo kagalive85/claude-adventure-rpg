@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden battles > P-1 golden-1 1`] = `
+{
+  "events": 47,
+  "hash": "0aa5ce1398f37b",
+  "result": "victory",
+  "ticks": 307,
+}
+`;
+
+exports[`golden battles > P-2 golden-2 1`] = `
+{
+  "events": 92,
+  "hash": "0aad711acf3acf",
+  "result": "victory",
+  "ticks": 420,
+}
+`;
+
+exports[`golden battles > P-2 golden-3 1`] = `
+{
+  "events": 115,
+  "hash": "07e3fc48a5e830",
+  "result": "victory",
+  "ticks": 616,
+}
+`;
+
+exports[`golden battles > P-3 golden-4 1`] = `
+{
+  "events": 237,
+  "hash": "011bbcdc2b7ea2",
+  "result": "victory",
+  "ticks": 1483,
+}
+`;
+
+exports[`golden battles > P-3 golden-5 1`] = `
+{
+  "events": 236,
+  "hash": "077ad6c7477d3f",
+  "result": "defeat",
+  "ticks": 1640,
+}
+`;
