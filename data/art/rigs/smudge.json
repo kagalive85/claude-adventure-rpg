@@ -1,0 +1,26 @@
+{
+  "kind": "blob",
+  "id": "smudge",
+  "name": "Smudge",
+  "height": 46,
+  "palette": {
+    "body": "#1f1b2e",
+    "sheen": "#4a5ab8",
+    "eyeWhite": "#ffffff",
+    "pupil": "#1c1830"
+  },
+  "body": {
+    "radius": 21,
+    "stretch": 0.95,
+    "peak": 0,
+    "lobes": 5,
+    "wobble": 0.07,
+    "tufts": 2,
+    "drips": true
+  },
+  "eyes": {
+    "spacing": 8.5,
+    "y": -3,
+    "size": 7
+  }
+}

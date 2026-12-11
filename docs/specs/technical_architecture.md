@@ -116,6 +116,8 @@ Settings  { volumes, fontSize, textSpeed, reduceMotion, colourblindAssist, highC
 
 ## 7. Performance
 - Bake rigs to texture atlases (see `art_direction_spec.md` §8). Pool particles and damage numbers.
+  *M2 status:* parts and face variants are baked to one texture each, cached by key and resolution (D-33); atlas packing is deferred until texture count matters. Static background layers are cached as textures (D-38).
+- Budget: rig update ≤ 4 ms/frame for 12 animated rigs (measured ≈ 0.3–0.6 ms in CI, D-37).
 - Pause the Pixi ticker when a DOM-only screen fully covers the canvas.
 - Lazy-load chapter content (ink JSON, background recipes) per chapter; initial bundle ≤ 2 MB gzipped (excluding fonts).
 
@@ -126,6 +128,7 @@ Settings  { volumes, fontSize, textSpeed, reduceMotion, colourblindAssist, highC
 4. **Content validation** (`tools/validate-content`): Zod schemas; hero identity matches `character_bible.md` table (a parsed fixture); ink speaker/expression/bg/knot checks; secret-keyword leak check; line lengths.
 5. **Balance harness** (`tools/balance`): runs thousands of headless battles: story-recruit-only teams vs every campaign stage at expected levels (must win ≥ 90% with Auto); per-role DPS spread within targets.
 6. **E2E smoke** (Playwright): new game → P-1 win → Recall → save/reload; screenshot diff of the Hub and Battle at fixed seeds.
+   *Now:* title → new game → hub → save → reload → continue → settings; then the Rig Lab: silhouette gate (D-36), 12-rig stress gate (D-37), screenshots of faces and poses stepped by a frozen clock.
 
 ## 9. Conventions
 - IDs are `snake_case` strings, stable forever once shipped (saves depend on them).

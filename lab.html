@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rig Lab — The Unwritten Saga</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1c1830;
+        font-family: Georgia, serif;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #bar {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        align-items: center;
+        padding: 8px 10px;
+        background: rgba(243, 233, 210, 0.92);
+        border: 2px solid #2b2238;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #2b2238;
+      }
+      #bar .group {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #bar .label {
+        font-weight: bold;
+        margin-right: 2px;
+      }
+      #bar button {
+        font: inherit;
+        font-size: 12px;
+        padding: 2px 7px;
+        border: 1px solid #2b2238;
+        border-radius: 5px;
+        background: #fbfaf7;
+        color: #2b2238;
+        cursor: pointer;
+      }
+      #bar button.on {
+        background: #2b2238;
+        color: #f3e9d2;
+      }
+      #hud {
+        position: fixed;
+        top: 8px;
+        right: 10px;
+        padding: 4px 10px;
+        font: 13px monospace;
+        color: #f3e9d2;
+        background: rgba(28, 24, 48, 0.75);
+        border-radius: 6px;
+        white-space: pre;
+      }
+      #title {
+        position: fixed;
+        top: 8px;
+        left: 12px;
+        color: #2b2238;
+        font-size: 20px;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="title">Rig Lab</div>
+    <div id="hud">…</div>
+    <div id="bar"></div>
+    <script type="module" src="/src/lab/main.ts"></script>
+  </body>
+</html>

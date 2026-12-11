@@ -1,7 +1,7 @@
 # THE UNWRITTEN SAGA — Master Game Design Document
 
 > Title: **The Unwritten Saga** (D-29)
-> Status: Production, milestone M1 (Foundations) complete
+> Status: Production, milestones M1 (Foundations) and M2 (Rig & Art Prototype) complete
 > Genre: Narrative-driven idle auto-battler / hero collector (web)
 > Inspiration: *Demian Saga* (formation auto-battles, story-forward hero collection), idle RPGs
 

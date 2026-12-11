@@ -1,6 +1,8 @@
 /**
- * End-to-end smoke test (technical_architecture.md §8.6), M1 scope:
- * boot → title renders → new game → hub → reload → continue → hub, no console errors.
+ * End-to-end smoke test (technical_architecture.md §8.6):
+ * M1 — boot → title renders → new game → hub → reload → continue → hub, no console errors.
+ * M2 — Rig Lab loads; silhouette test (Bastian, Pip, Blot read apart in solid black);
+ *      stress test with 12 animated rigs (rig update cost within the 60 fps budget).
  * Requires a Playwright install with Chromium. Run after `vite build`.
  * Usage: npx tsx tools/smoke-e2e.ts [screenshotDir]
  */
@@ -26,7 +28,8 @@ interface Page {
   getByText(text: string): Locator;
   waitForTimeout(ms: number): Promise<void>;
   screenshot(opts: { path: string }): Promise<unknown>;
-  evaluate(fn: () => unknown): Promise<unknown>;
+  evaluate(fn: (() => unknown) | string): Promise<unknown>;
+  waitForFunction(fn: () => unknown): Promise<unknown>;
   keyboard: { press(key: string): Promise<void> };
 }
 interface Browser {
@@ -106,6 +109,74 @@ async function main(): Promise<void> {
   await page.getByTestId('open-settings').click();
   await page.getByTestId('settings').waitFor();
   await snap('04-settings');
+
+  // ---- M2: Rig Lab.
+  await page.goto(`http://localhost:${PORT}/lab.html`);
+  await page.waitForFunction(
+    () => (window as unknown as { __lab?: { ready: boolean } }).__lab?.ready === true,
+  );
+  await page.waitForTimeout(800);
+  await snap('10-lab-lineup');
+  type Lab = {
+    silhouette(ids?: string[]): { pairs: { a: string; b: string; iou: number }[]; max: number };
+    stress(count: number, seconds: number): Promise<Record<string, number>>;
+    play(c: string): void;
+    expression(e: string): void;
+    setSilhouette(on: boolean): void;
+    lineup(): void;
+    advance(s: number): void;
+    freeze(on: boolean): void;
+  };
+  const lab = <T>(fn: (l: Lab) => T) =>
+    page.evaluate(`(${fn.toString()})(window.__lab)`) as Promise<Awaited<T>>;
+
+  await lab((l) => l.setSilhouette(true));
+  await page.waitForTimeout(200);
+  await snap('11-lab-silhouette');
+  await lab((l) => l.setSilhouette(false));
+  for (const e of ['happy', 'angry', 'surprised', 'sad']) {
+    await page.evaluate(`window.__lab.expression('${e}')`);
+    await page.waitForTimeout(150);
+    await snap(`12-lab-face-${e}`);
+  }
+  await lab((l) => l.expression('neutral'));
+  // Step the clock by hand so poses are exact regardless of headless frame rate.
+  await lab((l) => {
+    l.freeze(true);
+    l.play('attack_melee');
+    l.advance(0.15);
+  });
+  await page.waitForTimeout(200);
+  await snap('13-lab-windup');
+  await lab((l) => {
+    l.play('defeat');
+    l.advance(1);
+  });
+  await page.waitForTimeout(200);
+  await snap('14-lab-defeat');
+  await lab((l) => {
+    l.lineup();
+    l.freeze(false);
+  });
+
+  const sil = await lab((l) => l.silhouette(['bastian', 'pip', 'blot']));
+  const all = await lab((l) => l.silhouette());
+  console.log(
+    'silhouette IoU (gate: bastian/pip/blot):',
+    sil.pairs.map((p) => `${p.a}/${p.b} ${p.iou.toFixed(2)}`).join(', '),
+  );
+  console.log(
+    'silhouette IoU (all):',
+    all.pairs.map((p) => `${p.a}/${p.b} ${p.iou.toFixed(2)}`).join(', '),
+  );
+  if (!(sil.max < 0.85)) throw new Error(`silhouettes too similar: max IoU ${sil.max.toFixed(3)}`);
+
+  const stress = await lab((l) => l.stress(12, 4));
+  await snap('15-lab-stress12');
+  console.log('stress 12 rigs:', JSON.stringify(stress));
+  // Headless Chromium renders with a software GPU, so wall-clock fps here is not the target device's.
+  // The gate is the rig-update CPU cost, which must leave the 16.7 ms frame mostly free.
+  if (!(stress.updateMsAvg! < 4)) throw new Error(`rig update too slow: ${stress.updateMsAvg} ms`);
 
   await browser.close();
   if (errors.length) throw new Error(`console errors:\n${errors.join('\n')}`);

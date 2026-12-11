@@ -1,0 +1,26 @@
+{
+  "kind": "blob",
+  "id": "blot",
+  "name": "Blot",
+  "height": 54,
+  "palette": {
+    "body": "#3a2f52",
+    "sheen": "#8a6bd6",
+    "eyeWhite": "#f6e8c8",
+    "pupil": "#1c1830"
+  },
+  "body": {
+    "radius": 22,
+    "stretch": 1.05,
+    "peak": 0.55,
+    "lobes": 3,
+    "wobble": 0.11,
+    "tufts": 0,
+    "drips": true
+  },
+  "eyes": {
+    "spacing": 7,
+    "y": 2,
+    "size": 4.6
+  }
+}

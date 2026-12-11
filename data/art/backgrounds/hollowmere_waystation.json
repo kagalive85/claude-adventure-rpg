@@ -1,0 +1,106 @@
+{
+  "id": "hollowmere_waystation",
+  "name": "Hollowmere — the Waystation Chapel",
+  "floorY": 0.8,
+  "layers": [
+    {
+      "gen": "sky",
+      "stops": [
+        [0, "#4a4468"],
+        [0.45, "#8d82a3"],
+        [0.78, "#d9c9c4"],
+        [1, "#efe4d2"]
+      ]
+    },
+    {
+      "gen": "clouds",
+      "seed": "hm-clouds",
+      "count": 9,
+      "yMin": 0.06,
+      "yMax": 0.38,
+      "color": "#f3e9d2",
+      "alpha": 0.35,
+      "depth": 0.05
+    },
+    { "gen": "blanking", "seed": "hm-pale", "side": "left", "width": 0.16, "depth": 0.1 },
+    {
+      "gen": "ridge",
+      "seed": "hm-far",
+      "base": 0.56,
+      "amp": 0.08,
+      "freq": 2.5,
+      "color": "#a59ab4",
+      "outline": 0.35,
+      "depth": 0.15
+    },
+    {
+      "gen": "chapel",
+      "x": 0.7,
+      "base": 0.6,
+      "scale": 1,
+      "stone": "#7d7392",
+      "roof": "#4f4566",
+      "window": "#f6d38a",
+      "depth": 0.25
+    },
+    {
+      "gen": "fog",
+      "y": 0.56,
+      "height": 0.1,
+      "color": "#f3e9d2",
+      "alpha": 0.4,
+      "speed": 5,
+      "depth": 0.3
+    },
+    {
+      "gen": "ridge",
+      "seed": "hm-mid",
+      "base": 0.68,
+      "amp": 0.06,
+      "freq": 3.5,
+      "color": "#6d6385",
+      "outline": 0.5,
+      "depth": 0.4
+    },
+    {
+      "gen": "deadTrees",
+      "seed": "hm-trees",
+      "count": 4,
+      "xMin": 0.05,
+      "xMax": 0.95,
+      "base": 0.7,
+      "scale": 0.8,
+      "color": "#3e3552",
+      "depth": 0.45
+    },
+    {
+      "gen": "waystones",
+      "seed": "hm-stones",
+      "count": 5,
+      "xMin": 0.08,
+      "xMax": 0.92,
+      "base": 0.76,
+      "scale": 1,
+      "color": "#8a8098",
+      "depth": 0.6
+    },
+    {
+      "gen": "fog",
+      "y": 0.72,
+      "height": 0.08,
+      "color": "#efe4d2",
+      "alpha": 0.3,
+      "speed": 9,
+      "depth": 0.7
+    },
+    {
+      "gen": "ground",
+      "seed": "hm-ground",
+      "base": 0.78,
+      "color": "#4b4260",
+      "tuft": "#6b7a5a",
+      "tufts": 70,
+      "depth": 1
+    }
+  ]
+}

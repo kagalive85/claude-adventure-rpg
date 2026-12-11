@@ -43,6 +43,13 @@ The record of every direction decision. Add new entries at the bottom of §2. Ne
 | D-30 | **Audio is fully procedural WebAudio**, music and SFX alike (resolves Q-01) | No audio files. Generated reverb, music-box/pad synthesis, seeded generative melodies |
 | D-31 | Q-02, Q-04, Q-05 and Q-06 resolved with their stated defaults | OFL fonts self-hosted via @fontsource; English only with strings externalised; mobile is a stretch goal; dialogue blips optional |
 | D-32 | Player settings are stored globally (IndexedDB `prefs`), not inside each save slot | They must apply on the title screen before any save is loaded |
+| D-33 | Rig parts are baked once with Canvas 2D (fill → cel-shade crescent → rim → ink outline) and posed as flat, z-sorted sprites; the part hierarchy is composed in our own matrix code | One texture per part/face variant, no per-frame vector work; draw order independent of the bone tree (a hand can pass in front of the head) |
+| D-34 | Clips are shared per body type (`humanoid`) and address parts by id; tracks for parts a rig lacks are ignored (e.g. `weapon`) | 20 heroes reuse one clip set; per-hero flavour comes from parts, springs and a few optional tracks |
+| D-35 | Ink blobs (Smudge, Blots) have no skeleton: a procedural outline baked once, animated by procedural clips with the same names and event timings as humanoid clips | Blobs squash and stretch rather than bend; the battle view treats every unit as one `Actor` |
+| D-36 | Silhouette gate: solid-black masks, each normalised to its own bounding box, must have pairwise IoU < 0.85 (Bastian, Pip, Blot) | Measures shape, not size, so a small unit cannot pass just by being small |
+| D-37 | Performance gate in CI is rig-update CPU time with 12 animated rigs (< 4 ms/frame), not wall-clock fps | Headless CI renders on a software GPU (SwiftShader) where even an empty full-screen sky misses 60 fps; real fps is checked by hand in the Rig Lab HUD |
+| D-38 | Background recipes: runs of static layers are cached as one texture each; only drifting layers (fog) stay live | Cuts full-screen overdraw from 11 layers to about 3, which is what bounds integrated GPUs |
+| D-39 | Developer **Rig Lab** page (`lab.html`) ships with the build | Lets art be reviewed in a browser with no tooling; also the target of the M2 automated checks |
 
 ## 3. Open Questions
 
