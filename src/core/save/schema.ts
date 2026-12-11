@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Current save format version. Bump together with a migration in migrations.ts. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const U32 = z.number().int().min(0).max(0xffffffff);
 export const RngStateSchema = z.tuple([U32, U32, U32, U32]);
@@ -41,6 +41,12 @@ export const SaveDataSchema = z.object({
     stageStars: z.record(z.string(), z.number().int().min(0).max(3)),
     flags: z.array(z.string()),
     inkVars: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
+    /** ink knots the player has finished (pre-scenes play once; Archive replays). */
+    seenScenes: z.array(z.string()),
+    /** Hashes of lines already read, for "skip seen lines only". */
+    seenLines: z.array(z.string()),
+    /** Affinity earned with heroes not yet in the roster; applied when they join. */
+    pendingAffinity: z.record(z.string(), z.number().int()),
   }),
   pity: z.record(z.string(), z.number().int().min(0)),
 });
@@ -59,6 +65,12 @@ export const SettingsSchema = z.object({
   reduceMotion: z.boolean(),
   colourblindAssist: z.boolean(),
   highContrast: z.boolean(),
+  /** Skip also fast-forwards lines never read before (default: seen lines only). */
+  skipUnseen: z.boolean(),
+  /** Show the small "+Hero" popup when a choice changes affinity. */
+  affinityPopups: z.boolean(),
+  /** Seconds Auto mode waits after a line finishes. */
+  autoDelay: z.number().min(0.3).max(4),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
@@ -71,4 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   colourblindAssist: false,
   highContrast: false,
+  skipUnseen: false,
+  affinityPopups: true,
+  autoDelay: 1.2,
 };

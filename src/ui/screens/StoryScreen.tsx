@@ -3,54 +3,76 @@ import { content } from '../../data/registry';
 import { Button } from '../components/Button';
 import { useServices, useSignal } from '../hooks';
 
-/** Story map, Prologue only for now (ui_ux_spec.md §3): stage nodes with stars and locks. */
+/** Story map (ui_ux_spec.md §3): each chapter's scenes and stages in order, with stars and locks. */
 export function StoryScreen() {
   const { game } = useServices();
-  useSignal(game.save); // re-render when stars change
-  const stages = content().stageList.filter((s) => s.id.startsWith('P-'));
+  useSignal(game.save); // re-render when progress changes
+  const c = content();
   return (
     <main class="story-screen">
       <section class="panel story-card" data-testid="story">
-        <h2>{t('story.title')}</h2>
-        <ol class="stage-list">
-          {stages.map((s) => {
-            const unlocked = game.isStageUnlocked(s);
-            const stars = game.stageStars(s.id);
-            return (
-              <li
-                key={s.id}
-                class={`stage-node${unlocked ? '' : ' locked'}${s.boss ? ' boss' : ''}`}
-              >
-                <button
-                  type="button"
-                  class="stage-btn"
-                  disabled={!unlocked}
-                  data-testid={`stage-${s.id}`}
-                  onClick={() => game.openPrep(s.id)}
-                >
-                  <span class="stage-id">{s.id}</span>
-                  <span class="stage-name">
-                    {s.name}
-                    {s.boss && <em class="boss-tag"> · {t('story.boss')}</em>}
-                  </span>
-                  <span class="stars" aria-label={`${stars} of 3 stars`}>
-                    {[0, 1, 2].map((i) => (
-                      <span key={i} class={i < stars ? 'star on' : 'star'}>
-                        ★
+        {c.chapters.map((chapter) => (
+          <div key={chapter.id}>
+            <h2>{chapter.title}</h2>
+            <ol class="stage-list">
+              {chapter.nodes.map((node, i) => {
+                const unlocked = game.nodeUnlocked(chapter, i);
+                const done = game.nodeDone(node);
+                const stage = node.kind === 'stage' ? c.stages.get(node.id) : undefined;
+                const title = node.kind === 'scene' ? node.title : (stage?.name ?? node.id);
+                const stars = node.kind === 'stage' ? game.stageStars(node.id) : 0;
+                const prev = chapter.nodes[i - 1];
+                return (
+                  <li
+                    key={node.id}
+                    class={`stage-node${unlocked ? '' : ' locked'}${stage?.boss ? ' boss' : ''}${
+                      node.kind === 'scene' ? ' scene-node' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      class="stage-btn"
+                      disabled={!unlocked}
+                      data-testid={`stage-${node.id}`}
+                      onClick={() => game.openNode(node)}
+                    >
+                      <span class="stage-id">{node.id}</span>
+                      <span class="stage-name">
+                        {title}
+                        {stage?.boss && <em class="boss-tag"> · {t('story.boss')}</em>}
                       </span>
-                    ))}
-                  </span>
-                </button>
-                {!unlocked && s.requires && (
-                  <span class="muted small">{t('story.locked', { stage: s.requires })}</span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        <Button sfx="back" onClick={() => game.toHub()} testId="story-back">
-          {t('story.back')}
-        </Button>
+                      {node.kind === 'stage' ? (
+                        <span class="stars" aria-label={`${stars} of 3 stars`}>
+                          {[0, 1, 2].map((k) => (
+                            <span key={k} class={k < stars ? 'star on' : 'star'}>
+                              ★
+                            </span>
+                          ))}
+                        </span>
+                      ) : (
+                        <span class="scene-tag">
+                          ❧ {done ? t('story.replay') : t('story.scene')}
+                        </span>
+                      )}
+                    </button>
+                    {!unlocked && prev && (
+                      <span class="muted small">{t('story.locked', { stage: prev.id })}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+        {game.scriptoriumOpen ? (
+          <Button sfx="back" onClick={() => game.toHub()} testId="story-back">
+            {t('story.back')}
+          </Button>
+        ) : (
+          <Button sfx="back" onClick={() => void game.toTitle()} testId="story-back">
+            {t('story.backTitle')}
+          </Button>
+        )}
       </section>
     </main>
   );

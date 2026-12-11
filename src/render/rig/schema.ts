@@ -149,6 +149,10 @@ export const EXPRESSIONS = [
 ] as const;
 export type Expression = (typeof EXPRESSIONS)[number] | (string & {});
 
+/** Moods a blob rig can show (BlobView maps them to eye and body shapes). */
+export const BLOB_MOODS = [...EXPRESSIONS, 'proud', 'tearful', 'stare'] as const;
+export type BlobMood = (typeof BLOB_MOODS)[number];
+
 export const FaceLibrarySchema = z.object({
   id: z.string(),
   /** Defaults for face colour keys; a rig's palette overrides these. */

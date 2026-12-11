@@ -231,6 +231,9 @@ export const StageSchema = z.object({
   party: z.array(z.object({ hero: IdSchema, level: z.number().int().min(1), cell: Cell })).min(1),
   /** Whether the player may rearrange the party before battle. */
   formation: z.boolean().default(true),
+  /** ink knots: pre plays before the first attempt, post after the first victory. */
+  preScene: z.string().optional(),
+  postScene: z.string().optional(),
   waves: z
     .array(
       z.object({

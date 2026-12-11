@@ -17,6 +17,8 @@ import { content } from './data/registry';
 import { PALETTE } from './render/palette';
 import { SceneManager } from './render/pixi/sceneManager';
 import { BattleScene } from './render/battle/BattleScene';
+import { VnScene } from './render/vn/VnScene';
+import { isTrackName } from './audio/names';
 import { HubScene } from './render/scenes/HubScene';
 import { TitleScene } from './render/scenes/TitleScene';
 import { App } from './ui/App';
@@ -73,24 +75,51 @@ async function boot(): Promise<void> {
   const game = new Game(new SaveManager(storage, systemClock), systemClock, randomSeed, content);
 
   // Reactive wiring: screen → scene + music; settings → audio, motion, document classes.
-  const musicFor = (screen: string) =>
-    screen === 'battle' ? 'battle' : screen === 'title' || screen === 'boot' ? 'title' : 'hub';
-  let battleScene: BattleScene | null = null;
+  /** Music for the current screen; scenes choose their own with `# music:` (null = keep). */
+  const musicFor = (screen: string): string | null => {
+    if (screen === 'scene') return game.scene.peek()?.music.peek() ?? null;
+    return screen === 'battle'
+      ? 'battle'
+      : screen === 'title' || screen === 'boot'
+        ? 'title'
+        : 'hub';
+  };
+  let currentMusic: string | null = null;
+  const applyMusic = (key: string | null) => {
+    if (!key || key === currentMusic || !audio.ready) return;
+    currentMusic = key;
+    if (key === 'none') audio.stopMusic(2);
+    else if (isTrackName(key)) audio.playMusic(key);
+  };
+  // Battle and VN scenes are made per session and destroyed once the next scene is shown.
+  let dynamic: BattleScene | VnScene | null = null;
   effect(() => {
     const screen = game.screen.value;
-    const session = game.session.value;
-    const old = battleScene;
-    if (screen === 'battle' && session) {
-      if (!old || old.session !== session) {
-        battleScene = new BattleScene(session, audio);
-        void scenes.show(battleScene).then(() => old?.destroy());
+    const battle = game.session.value;
+    const vn = game.scene.value;
+    const old = dynamic;
+    const swap = (next: BattleScene | VnScene | null, show: Parameters<typeof scenes.show>[0]) => {
+      dynamic = next;
+      void scenes.show(show).then(() => old?.destroy());
+    };
+    if (screen === 'battle' && battle) {
+      if (!(old instanceof BattleScene) || old.session !== battle) {
+        const s = new BattleScene(battle, audio, content().barks);
+        swap(s, s);
       }
-    } else {
-      battleScene = null;
-      if (screen === 'title') void scenes.show(titleScene).then(() => old?.destroy());
-      else if (screen !== 'boot') void scenes.show(hubScene).then(() => old?.destroy());
-    }
-    if (audio.ready && screen !== 'boot') audio.playMusic(musicFor(screen));
+    } else if (screen === 'scene' && vn) {
+      if (!(old instanceof VnScene) || old.session !== vn) {
+        const s = new VnScene(vn, content().characters, audio);
+        swap(s, s);
+      }
+    } else if (screen === 'title') swap(null, titleScene);
+    else if (screen !== 'boot') swap(null, hubScene);
+    if (screen !== 'boot') applyMusic(musicFor(screen));
+  });
+  // A scene's own music changes (P-0b falls silent; the white has its own drone).
+  effect(() => {
+    const m = game.scene.value?.music.value;
+    if (m && game.screen.peek() === 'scene') applyMusic(m);
   });
   effect(() => {
     const s = game.settings.value;
@@ -108,7 +137,8 @@ async function boot(): Promise<void> {
     window.removeEventListener('keydown', unlock);
     await audio.unlock();
     audio.applySettings(game.settings.value);
-    audio.playMusic(musicFor(game.screen.value));
+    currentMusic = null;
+    applyMusic(musicFor(game.screen.value) ?? 'title');
   };
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);

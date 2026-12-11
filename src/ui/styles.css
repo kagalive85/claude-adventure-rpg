@@ -726,6 +726,242 @@ body {
   font-style: italic;
 }
 
+/* VN scenes */
+.scene-screen {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: 3vh;
+  transform: translateX(-50%);
+  width: min(1100px, 92vw);
+  min-height: 9.5em;
+  padding: 1.5rem 2rem 2.6rem;
+  font-size: 1.12em;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.dialogue.narration .dialogue-text {
+  font-style: italic;
+  color: #3d3350;
+}
+.dialogue.voice .dialogue-text {
+  color: #8a6420;
+  font-style: italic;
+}
+.nameplate {
+  position: absolute;
+  top: -1.1em;
+  left: 1.4rem;
+  padding: 0.15em 1.1em;
+  background: var(--indigo);
+  color: var(--pale);
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 1.15em;
+  letter-spacing: 0.02em;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(43, 34, 56, 0.4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.dialogue-text {
+  margin: 0;
+  min-height: 3em;
+  white-space: pre-wrap;
+}
+.dialogue-text.strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--seal);
+}
+.dialogue-text.redact {
+  animation: redact 2.6s ease-in forwards;
+}
+@keyframes redact {
+  60% {
+    color: var(--ink);
+  }
+  to {
+    color: #e6dfcf;
+  }
+}
+.continue-mark {
+  position: absolute;
+  right: 1.4rem;
+  bottom: 0.6rem;
+  font-size: 0.8em;
+  color: var(--seal);
+  animation: bob 1s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(3px);
+  }
+}
+.scene-controls {
+  position: absolute;
+  right: 2.6rem;
+  bottom: 0.45rem;
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.78em;
+  cursor: default;
+}
+.scene-controls .btn-toggle {
+  min-width: 0;
+  padding: 0.1rem 0.7rem;
+  opacity: 0.85;
+}
+.choices {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(640px, 86vw);
+  cursor: default;
+}
+.choice {
+  position: relative;
+  padding: 0.75rem 1.2rem 0.75rem 2.8rem;
+  font: inherit;
+  font-size: 1.08em;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(43, 34, 56, 0.45);
+  cursor: pointer;
+  background-image: linear-gradient(var(--indigo), var(--indigo));
+  background-size: 0 2px;
+  background-position: 2.8rem calc(100% - 0.5rem);
+  background-repeat: no-repeat;
+  transition: background-size 220ms ease;
+}
+.choice:hover,
+.choice:focus-visible {
+  background-size: calc(100% - 4rem) 2px;
+  outline: none;
+  border-color: var(--indigo);
+}
+.choice-key {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8em;
+  opacity: 0.55;
+}
+.affinity-pop {
+  position: absolute;
+  right: 6vw;
+  top: 16vh;
+  padding: 0.3rem 0.9rem;
+  font-family: var(--font-title);
+  font-weight: 600;
+  color: var(--seal);
+  background: var(--paper);
+  border: 1px solid var(--paper-deep);
+  border-radius: 999px;
+  animation: pop-up 1.8s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes pop-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.recap-text {
+  font-style: italic;
+  line-height: 1.55;
+}
+.backlog {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  max-height: 60vh;
+  overflow: auto;
+}
+.backlog li {
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--paper-deep);
+}
+.backlog .narration {
+  font-style: italic;
+  opacity: 0.85;
+}
+.backlog-choice {
+  color: var(--indigo);
+  font-weight: 700;
+}
+.scene-tag {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+.stage-node.scene-node .stage-btn {
+  background: var(--paper);
+}
+/* Inline markup */
+.mk-i {
+  font-style: italic;
+}
+.mk-b {
+  font-weight: 700;
+}
+.mk-letter {
+  display: inline-block;
+  white-space: pre;
+}
+.mk-shake .mk-letter {
+  animation: mk-shake 0.32s steps(2) infinite;
+}
+.mk-wave .mk-letter {
+  animation: mk-wave 1.2s ease-in-out infinite;
+}
+.mk-ink {
+  color: #1c1830;
+  text-shadow: 0 2px 0 rgba(28, 24, 48, 0.35);
+}
+.mk-pale {
+  color: #a39cab;
+}
+@keyframes mk-shake {
+  0% {
+    transform: translate(0.5px, -0.5px);
+  }
+  50% {
+    transform: translate(-0.6px, 0.6px);
+  }
+}
+@keyframes mk-wave {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.calm .mk-letter {
+  animation: none !important;
+}
+.ui-hidden {
+  background: transparent;
+}
+
 /* Dialogs */
 .dialog-backdrop {
   position: fixed;

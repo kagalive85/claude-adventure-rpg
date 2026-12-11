@@ -6,6 +6,7 @@ import { useServices, useSignal } from './hooks';
 import { BattleHud } from './screens/BattleHud';
 import { HubScreen } from './screens/HubScreen';
 import { PrepScreen } from './screens/PrepScreen';
+import { SceneScreen } from './screens/SceneScreen';
 import { SavesDialog } from './screens/SavesDialog';
 import { SettingsDialog } from './screens/SettingsDialog';
 import { StoryScreen } from './screens/StoryScreen';
@@ -30,6 +31,7 @@ export function App() {
       {screen === 'story' && <StoryScreen />}
       {screen === 'prep' && <PrepScreen />}
       {screen === 'battle' && <BattleHud />}
+      {screen === 'scene' && <SceneScreen />}
       {overlay === 'saves' && <SavesDialog onClose={close} />}
       {overlay === 'settings' && <SettingsDialog onClose={close} />}
       {loadError && (

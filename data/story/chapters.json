@@ -1,0 +1,14 @@
+[
+  {
+    "id": "prologue",
+    "title": "The Prologue — The Last Page",
+    "completeFlag": "scriptorium",
+    "nodes": [
+      { "id": "P-0", "kind": "scene", "title": "The Sealed Stacks", "scene": "s_p0" },
+      { "id": "P-0b", "kind": "scene", "title": "The White", "scene": "s_p0b" },
+      { "id": "P-1", "kind": "stage" },
+      { "id": "P-2", "kind": "stage" },
+      { "id": "P-3", "kind": "stage" }
+    ]
+  }
+]

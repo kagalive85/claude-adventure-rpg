@@ -1,16 +1,20 @@
 import { effect, signal } from '@preact/signals-core';
 import type { StageDef } from '../data/battleSchemas';
 import type { ContentRegistry } from '../data/registry';
+import type { ChapterDef, StoryNode } from '../data/storySchemas';
+import { runnerFor } from '../narrative/library';
+import type { ChoiceMeta } from '../narrative/tags';
 import type { Placement } from '../sim/setup';
 import { BattleSession, type BattleEnd } from './battleSession';
 import type { Clock } from './clock';
 import { EventBus } from './events';
+import { SceneSession } from './sceneSession';
 import { encodeSave, decodeSave } from './save/codec';
 import { createNewSave } from './save/newSave';
 import { SaveLoadError, type SaveManager, type SlotId, type SlotSummary } from './save/saveManager';
 import { DEFAULT_SETTINGS, SettingsSchema, type SaveData, type Settings } from './save/schema';
 
-export type Screen = 'boot' | 'title' | 'hub' | 'story' | 'prep' | 'battle';
+export type Screen = 'boot' | 'title' | 'hub' | 'story' | 'prep' | 'battle' | 'scene';
 
 export interface GameEvents extends Record<string, unknown> {
   screenChanged: Screen;
@@ -18,6 +22,8 @@ export interface GameEvents extends Record<string, unknown> {
   loaded: SlotId | 'import' | 'new';
   settingsChanged: Settings;
   battleEnded: { stageId: string; end: BattleEnd; firstClear: boolean; recruits: string[] };
+  sceneEnded: { knot: string; skipped: boolean };
+  chapterComplete: string;
 }
 
 /** What the results screen shows beyond the sim's own numbers. */
@@ -44,8 +50,11 @@ export class Game {
   readonly formation = signal<Placement[]>([]);
   readonly session = signal<BattleSession | null>(null);
   readonly outcome = signal<BattleOutcome | null>(null);
+  /** The VN scene being played, if any. */
+  readonly scene = signal<SceneSession | null>(null);
   private attempts = 0;
   private stopEndWatch: (() => void) | undefined;
+  private stopSceneWatch: (() => void) | undefined;
 
   constructor(
     private readonly saves: SaveManager,
@@ -66,17 +75,159 @@ export class Game {
   }
 
   isStageUnlocked(stage: StageDef): boolean {
+    for (const chapter of this.registry.chapters) {
+      const i = chapter.nodes.findIndex((n) => n.kind === 'stage' && n.id === stage.id);
+      if (i >= 0) return this.nodeUnlocked(chapter, i);
+    }
     return !stage.requires || this.stageStars(stage.requires) > 0;
+  }
+
+  // ---------------------------------------------------------------- story
+
+  get scriptoriumOpen(): boolean {
+    return this.save.value?.progress.flags.includes('scriptorium') ?? false;
+  }
+
+  sceneSeen(knot: string): boolean {
+    return this.save.value?.progress.seenScenes.includes(knot) ?? false;
+  }
+
+  /** A story node is done when its scene was seen or its stage was won. */
+  nodeDone(node: StoryNode): boolean {
+    return node.kind === 'scene' ? this.sceneSeen(node.scene) : this.stageStars(node.id) > 0;
+  }
+
+  /** Nodes unlock in order: each needs the one before it. */
+  nodeUnlocked(chapter: ChapterDef, index: number): boolean {
+    const prev = chapter.nodes[index - 1];
+    return !prev || this.nodeDone(prev);
+  }
+
+  /** Play an ink scene, then run `then`. Seen lines, variables and choices go into the save. */
+  playScene(knot: string, then: () => void): void {
+    this.endScene();
+    const save = this.requireSave();
+    const session = new SceneSession(runnerFor(knot), knot, {
+      vars: save.progress.inkVars,
+      seenLines: new Set(save.progress.seenLines),
+      characters: this.registry.characters,
+      settings: () => this.settings.value,
+      onChoice: (meta) => this.applyChoice(meta),
+    });
+    this.scene.value = session;
+    this.stopSceneWatch = effect(() => {
+      if (!session.ended.value) return;
+      queueMicrotask(() => {
+        if (this.scene.peek() !== session) return;
+        this.recordScene(session);
+        this.endScene();
+        then();
+      });
+    });
+    this.setScreen('scene');
+  }
+
+  /**
+   * Go to the next unfinished step of the story: a scene, a pre-battle scene, or stage prep.
+   * When the chapter is done, its flag is set (the Prologue opens the Scriptorium).
+   */
+  continueStory(): void {
+    for (const chapter of this.registry.chapters) {
+      const next = chapter.nodes.find((n) => !this.nodeDone(n));
+      if (!next) {
+        this.completeChapter(chapter);
+        continue;
+      }
+      if (next.kind === 'scene') return this.playScene(next.scene, () => this.continueStory());
+      return this.enterStage(next.id);
+    }
+    this.toHub();
+  }
+
+  /** Story map: replay a scene, or prepare a stage (its pre-scene plays on the first attempt). */
+  openNode(node: StoryNode): void {
+    if (node.kind === 'scene') this.playScene(node.scene, () => this.openStory());
+    else this.enterStage(node.id);
+  }
+
+  /** Results → Continue: the post-scene on a first victory, then onward. */
+  afterBattle(): void {
+    const id = this.stageId.value;
+    const stage = id ? this.registry.stages.get(id) : undefined;
+    const outcome = this.outcome.value;
+    const end = this.session.value?.ended.value;
+    if (!stage || end?.result !== 'victory') return this.openStory();
+    const onward = outcome?.firstClear ? () => this.continueStory() : () => this.openStory();
+    if (stage.postScene && !this.sceneSeen(stage.postScene))
+      this.playScene(stage.postScene, onward);
+    else onward();
+  }
+
+  private enterStage(stageId: string): void {
+    const stage = this.registry.stages.get(stageId);
+    if (!stage) return;
+    if (stage.preScene && !this.sceneSeen(stage.preScene))
+      this.playScene(stage.preScene, () => this.openPrep(stageId));
+    else this.openPrep(stageId);
+  }
+
+  private completeChapter(chapter: ChapterDef): void {
+    const flag = chapter.completeFlag;
+    if (!flag || this.save.value?.progress.flags.includes(flag)) return;
+    this.update((d) => ({ ...d, progress: { ...d.progress, flags: [...d.progress.flags, flag] } }));
+    this.bus.emit('chapterComplete', chapter.id);
+  }
+
+  private applyChoice(meta: ChoiceMeta): void {
+    if (!meta.affinity.length && !meta.flags.length) return;
+    this.update((d) => {
+      const owned = new Set(d.roster.map((h) => h.id));
+      const pending = { ...d.progress.pendingAffinity };
+      const roster = d.roster.map((h) => {
+        const gain = meta.affinity.filter((a) => a.hero === h.id).reduce((n, a) => n + a.amount, 0);
+        return gain ? { ...h, affinity: Math.max(0, h.affinity + gain) } : h;
+      });
+      for (const a of meta.affinity)
+        if (!owned.has(a.hero)) pending[a.hero] = (pending[a.hero] ?? 0) + a.amount;
+      const flags = [...new Set([...d.progress.flags, ...meta.flags])];
+      return { ...d, roster, progress: { ...d.progress, pendingAffinity: pending, flags } };
+    });
+  }
+
+  private recordScene(session: SceneSession): void {
+    const skipped = session.recap.peek() !== null;
+    this.update((d) => ({
+      ...d,
+      progress: {
+        ...d.progress,
+        inkVars: { ...d.progress.inkVars, ...session.vars },
+        seenScenes: d.progress.seenScenes.includes(session.knot)
+          ? d.progress.seenScenes
+          : [...d.progress.seenScenes, session.knot],
+        seenLines: session.newlySeen.size
+          ? [...d.progress.seenLines, ...session.newlySeen]
+          : d.progress.seenLines,
+      },
+    }));
+    this.bus.emit('sceneEnded', { knot: session.knot, skipped });
+  }
+
+  private endScene(): void {
+    this.stopSceneWatch?.();
+    this.stopSceneWatch = undefined;
+    this.scene.value = null;
   }
 
   toHub(): void {
     if (!this.save.value) return;
     this.endSession();
+    this.endScene();
     this.setScreen('hub');
   }
 
   openStory(): void {
     this.endSession();
+    this.endScene();
     this.setScreen('story');
   }
 
@@ -170,11 +321,17 @@ export class Game {
             stars: 1,
             xp: 0,
             tornPages: 0,
-            affinity: 0,
+            affinity: Math.max(0, d.progress.pendingAffinity[id] ?? 0),
             obtainedAt: now,
           })),
         ],
       }));
+      if (recruits.length)
+        this.update((d) => {
+          const pendingAffinity = { ...d.progress.pendingAffinity };
+          for (const id of recruits) delete pendingAffinity[id];
+          return { ...d, progress: { ...d.progress, pendingAffinity } };
+        });
     }
     const firstClear = end.result === 'victory' && before === 0;
     this.outcome.value = {
@@ -205,7 +362,7 @@ export class Game {
     await this.saves.write('auto', data);
     await this.refreshSlots();
     this.bus.emit('loaded', 'new');
-    this.setScreen('hub');
+    this.resume();
   }
 
   async continueGame(): Promise<void> {
@@ -259,6 +416,7 @@ export class Game {
 
   async toTitle(): Promise<void> {
     this.endSession();
+    this.endScene();
     await this.flush();
     this.save.value = null;
     await this.refreshSlots();
@@ -294,7 +452,13 @@ export class Game {
   private enterWith(data: SaveData): void {
     this.save.value = { ...data, lastSeenAt: this.clock.now() };
     this.loadError.value = null;
-    this.setScreen('hub');
+    this.resume();
+  }
+
+  /** Where a loaded tale picks up: the Scriptorium once it is open, else the story. */
+  private resume(): void {
+    if (!this.contentFn || this.scriptoriumOpen) this.setScreen('hub');
+    else this.continueStory();
   }
 
   private requireSave(): SaveData {

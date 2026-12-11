@@ -5,27 +5,51 @@ import {
   BATTLE_SCALE,
   generatePhrase,
   midiToHz,
+  MYSTERY_PROGRESSION,
+  MYSTERY_SCALE,
+  QUIET_PROGRESSION,
+  QUIET_SCALE,
   TITLE_PROGRESSION,
+  TITLE_SCALE,
+  WHITE_PROGRESSION,
+  WHITE_SCALE,
   type Chord,
 } from './theory';
 
-export type SfxName =
-  | 'hover'
-  | 'click'
-  | 'confirm'
-  | 'back'
-  | 'pageTurn'
-  | 'error'
-  | 'hit'
-  | 'crit'
-  | 'heal'
-  | 'ultReady'
-  | 'ult'
-  | 'death'
-  | 'telegraph'
-  | 'victory'
-  | 'defeat';
-export type TrackName = 'title' | 'hub' | 'battle';
+interface TrackDef {
+  bpm: number;
+  progression: Chord[];
+  scale: readonly number[];
+  /** Melody note density (0..1). */
+  density: number;
+  drums?: boolean;
+  /** Pad level multiplier. */
+  pad?: number;
+}
+
+const TRACKS: Record<TrackName, TrackDef> = {
+  title: { bpm: 66, progression: TITLE_PROGRESSION, scale: TITLE_SCALE, density: 0.4 },
+  hub: { bpm: 72, progression: TITLE_PROGRESSION, scale: TITLE_SCALE, density: 0.55 },
+  battle: {
+    bpm: 112,
+    progression: BATTLE_PROGRESSION,
+    scale: BATTLE_SCALE,
+    density: 0.6,
+    drums: true,
+  },
+  quiet: { bpm: 58, progression: QUIET_PROGRESSION, scale: QUIET_SCALE, density: 0.32 },
+  mystery: {
+    bpm: 54,
+    progression: MYSTERY_PROGRESSION,
+    scale: MYSTERY_SCALE,
+    density: 0.22,
+    pad: 1.2,
+  },
+  white: { bpm: 40, progression: WHITE_PROGRESSION, scale: WHITE_SCALE, density: 0.05, pad: 1.4 },
+};
+
+import type { SfxName, TrackName } from './names';
+export type { SfxName, TrackName } from './names';
 
 /**
  * Fully procedural audio (decision Q-01): every sound is synthesised with WebAudio.
@@ -168,6 +192,11 @@ export class AudioEngine {
       case 'defeat':
         [69, 65, 62].forEach((m, i) => this.chime(t + i * 0.25, m, 0.18));
         break;
+      case 'bell': // a chapel bell: low fundamental and a hum a fifth above
+        this.chime(t, 57, 0.32);
+        this.chime(t + 0.01, 64, 0.1);
+        this.blip(t, 110, 2.2, 0.08, 'sine');
+        break;
     }
   }
 
@@ -253,9 +282,8 @@ export class AudioEngine {
     bus.connect(this.reverb);
     this.musicGain = bus;
 
-    const bpm = track === 'title' ? 66 : track === 'battle' ? 112 : 72;
-    const progression = track === 'battle' ? BATTLE_PROGRESSION : TITLE_PROGRESSION;
-    const beat = 60 / bpm;
+    const def = TRACKS[track];
+    const beat = 60 / def.bpm;
     const rng = new Rng(`music:${track}:${Math.floor(ctx.currentTime)}`);
     let chordIndex = 0;
     let nextChordAt = ctx.currentTime + 0.2;
@@ -263,17 +291,11 @@ export class AudioEngine {
     // Lookahead scheduler: queue one chord's worth of audio ahead of time.
     const schedule = () => {
       while (nextChordAt < ctx.currentTime + 2) {
-        const chord = progression[chordIndex % progression.length] as Chord;
-        this.pad(bus, nextChordAt, chord, chord.beats * beat);
-        const battle = track === 'battle';
-        for (const n of generatePhrase(
-          rng,
-          chord,
-          track === 'title' ? 0.4 : battle ? 0.6 : 0.55,
-          battle ? BATTLE_SCALE : undefined,
-        ))
+        const chord = def.progression[chordIndex % def.progression.length] as Chord;
+        this.pad(bus, nextChordAt, chord, chord.beats * beat, def.pad ?? 1);
+        for (const n of generatePhrase(rng, chord, def.density, def.scale))
           this.musicBoxNote(bus, nextChordAt + n.beat * beat, n.midi, n.velocity);
-        if (battle) this.drums(bus, nextChordAt, chord.beats, beat);
+        if (def.drums) this.drums(bus, nextChordAt, chord.beats, beat);
         nextChordAt += chord.beats * beat;
         chordIndex++;
       }
@@ -330,7 +352,7 @@ export class AudioEngine {
   }
 
   /** Warm detuned pad: two slightly detuned triangles per note through a slow lowpass. */
-  private pad(dest: AudioNode, t: number, chord: Chord, dur: number) {
+  private pad(dest: AudioNode, t: number, chord: Chord, dur: number, level = 1) {
     const ctx = this.ctx!;
     const f = ctx.createBiquadFilter();
     f.type = 'lowpass';
@@ -339,8 +361,8 @@ export class AudioEngine {
     f.frequency.linearRampToValueAtTime(600, t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.06, t + dur * 0.3);
-    g.gain.setValueAtTime(0.06, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.06 * level, t + dur * 0.3);
+    g.gain.setValueAtTime(0.06 * level, t + dur * 0.7);
     g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.2);
     f.connect(g).connect(dest);
     for (const n of chord.notes)

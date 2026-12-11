@@ -1,0 +1,84 @@
+{
+  "id": "pale_shore",
+  "name": "The Pale Shore",
+  "floorY": 0.72,
+  "layers": [
+    {
+      "gen": "sky",
+      "stops": [
+        [0, "#7f7a8c"],
+        [0.5, "#aaa5b2"],
+        [1, "#d6d1d0"]
+      ]
+    },
+    {
+      "gen": "clouds",
+      "seed": "ps-clouds",
+      "count": 7,
+      "yMin": 0.05,
+      "yMax": 0.28,
+      "color": "#e4dfdc",
+      "alpha": 0.3,
+      "depth": 0.05
+    },
+    { "gen": "blanking", "seed": "ps-pale", "side": "left", "width": 0.28, "depth": 0.1 },
+    {
+      "gen": "ridge",
+      "seed": "ps-far",
+      "base": 0.5,
+      "amp": 0.06,
+      "freq": 2,
+      "color": "#aca7b5",
+      "outline": 0.2,
+      "depth": 0.15
+    },
+    {
+      "gen": "fog",
+      "y": 0.47,
+      "height": 0.12,
+      "color": "#ece8e3",
+      "alpha": 0.5,
+      "speed": 4,
+      "depth": 0.3
+    },
+    {
+      "gen": "ridge",
+      "seed": "ps-mid",
+      "base": 0.58,
+      "amp": 0.05,
+      "freq": 3,
+      "color": "#8b8697",
+      "outline": 0.35,
+      "depth": 0.4
+    },
+    {
+      "gen": "deadTrees",
+      "seed": "ps-trees",
+      "count": 3,
+      "xMin": 0.35,
+      "xMax": 0.95,
+      "base": 0.62,
+      "scale": 0.7,
+      "color": "#575263",
+      "depth": 0.45
+    },
+    {
+      "gen": "fog",
+      "y": 0.6,
+      "height": 0.09,
+      "color": "#e8e4df",
+      "alpha": 0.35,
+      "speed": 8,
+      "depth": 0.7
+    },
+    {
+      "gen": "ground",
+      "seed": "ps-ground",
+      "base": 0.645,
+      "color": "#625d6c",
+      "tuft": "#868a7c",
+      "tufts": 50,
+      "depth": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "ilse": { "name": "Ilse", "rig": "ilse", "color": "#3c4a9e", "blip": 620 },
+  "smudge": { "name": "Smudge", "rig": "smudge", "color": "#2b2238", "blip": 880 },
+  "orrin": { "name": "Orrin", "rig": "orrin", "color": "#5b5f70", "blip": 300 },
+  "gloam": { "name": "Mister Gloam", "rig": "gloam", "color": "#7a5c9e", "blip": 240 },
+  "bastian": { "name": "Bastian", "rig": "bastian", "color": "#b8862a", "blip": 420 },
+  "pip": { "name": "Pip", "rig": "pip", "color": "#6e9b5a", "blip": 540 }
+}

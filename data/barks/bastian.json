@@ -1,0 +1,36 @@
+{
+  "battleStart": [
+    "Fear not! For I am — Pip, what am I?",
+    "Have at thee, unchivalrous puddles!",
+    "Stand back, small scholar. Heroics!"
+  ],
+  "skill": [
+    "A most excellent deed!",
+    "Witness my Most Excellent Form!",
+    "Ha! Another for the ballad!"
+  ],
+  "ult": ["BEHOLD! The technique that slew the Wyrm of— PIP DON'T."],
+  "allyDown": [
+    "Pip? PIP?! …Oh, it's someone else. Still! Avenge!",
+    "A noble fall! I shall boast of it for you!"
+  ],
+  "kill": [
+    "Thrice! …Four times? I've lost count.",
+    "Into the footnotes with you!",
+    "Write that one down, Pip!"
+  ],
+  "lowHp": ["A strategic… kneel.", "Merely a flesh wound. A large one."],
+  "victory": [
+    "Write that down, Pip.",
+    "VICTORY! As foretold by me!",
+    "Another chapter for the ballad!"
+  ],
+  "defeat": ["We shall call that… a rehearsal.", "Pip, strike that from the record."],
+  "hubIdle": ["Has anyone seen my good plume?", "This room needs more portraits. Of me."],
+  "duet": {
+    "pip": [
+      ["Squire! My epithet!", "Thrice-Victorious, sir."],
+      ["Pip, the wyrm approaches!", "It's a puddle, sir."]
+    ]
+  }
+}

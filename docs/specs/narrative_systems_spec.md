@@ -40,19 +40,19 @@ How story content is authored, stored, triggered and presented. *What* the story
 ELOWEN: You held the gate. Against my— against <i>him</i>.
 CORVINA: # expr: grave
     I held a gate, Majesty. It's what gates are for.
-* [Let them have this moment.] # tone: quiet # affinity: corvina+20
+* [Let them have this moment. #tone: quiet #affinity: corvina+20]
     ILSE: (Quietly) Smudge. Don't say anything.
     SMUDGE: …! # expr: tearful
-* [Tell Elowen it wasn't her fault.] # tone: warm # affinity: corvina+10, elowen+10
+* [Tell Elowen it wasn't her fault. #tone: warm #affinity: corvina+10, elowen+10]
     ILSE: None of this was yours, Your Majesty.
 - CORVINA: # expr: soft
     Hold. …Good.
 -> END
 ```
 - `SPEAKER:` prefix = speaker ID (uppercase of the character ID). `ILSE:` and `SMUDGE:` are always valid. `NARRATOR:` or no prefix = narration box.
-- **Scene tags** (first lines): `bg`, `music`, `ambience`, `weather` (`rain|snow|fog|embers|pages|none`), `stage` (initial portrait layout: `id@L|C|R:expression`).
+- **Scene tags** (first lines): `recap` (required: the skip-scene summary), `bg`, `music`, `ambience`, `weather` (`rain|snow|fog|embers|pages|letters|dust|none`), `stage` (initial portrait layout: `id@L|C|R:expression`).
 - **Line tags:** `expr` (speaker expression), `enter` / `exit` (`id@pos`), `move`, `shake` (`light|heavy`), `flash` (`white|ink|gold`), `sfx`, `pause` (seconds), `cg` (special composed scene), `strike` (strike-through text effect, used at 2-14), `redact` (text whitens out as it's read), `voice` (Smudge's "other voice" style at 3-14).
-- **Choice tags:** `tone` (`warm|sharp|wry|quiet`), `affinity` (`heroId±N` list), `flag` (`set:name`).
+- **Choice tags:** `tone` (`warm|sharp|wry|quiet`), `affinity` (`heroId±N` list), `flag` (`set:name`). They go **inside the brackets** (D-47); a tag after `]` belongs to the next line.
 - Inline markup: `<i>`, `<b>`, `<shake>`, `<wave>`, `<ink>` (text drips), `<pale>` (text fades). Allowed tags are whitelisted by the parser.
 
 ### 2.2 Variables & flags

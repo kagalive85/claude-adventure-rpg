@@ -2,6 +2,10 @@ import bastian from '@data/art/rigs/bastian.json';
 import pip from '@data/art/rigs/pip.json';
 import smudge from '@data/art/rigs/smudge.json';
 import blot from '@data/art/rigs/blot.json';
+import ilse from '@data/art/rigs/ilse.json';
+import orrin from '@data/art/rigs/orrin.json';
+import gloam from '@data/art/rigs/gloam.json';
+import shadow from '@data/art/faces/shadow.json';
 import chibi from '@data/art/faces/chibi.json';
 import humanoid from '@data/art/clips/humanoid.json';
 import {
@@ -14,8 +18,8 @@ import {
 } from './schema';
 
 /** Raw art data, keyed by id. New rigs are registered here. */
-export const RAW_RIGS: Record<string, unknown> = { bastian, pip, smudge, blot };
-export const RAW_FACES: Record<string, unknown> = { chibi };
+export const RAW_RIGS: Record<string, unknown> = { bastian, pip, smudge, blot, ilse, orrin, gloam };
+export const RAW_FACES: Record<string, unknown> = { chibi, shadow };
 export const RAW_CLIPS: Record<string, unknown> = { humanoid };
 
 export interface ArtLibrary {

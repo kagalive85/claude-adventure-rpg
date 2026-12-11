@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { Rng } from '../../core/rng';
 import { ValueNoise } from '../noise';
-import { gradientTexture, paperGrainTexture } from '../textures/generated';
+import { glowTexture, gradientTexture, paperGrainTexture } from '../textures/generated';
 import type { BgLayer, BgRecipe } from './schema';
 
 /**
@@ -334,6 +334,249 @@ export class BackgroundView extends Container {
             .lineTo(x + 5, y - t);
         }
         g.stroke({ color: hex(def.tuft), width: 1.4, alpha: 0.9, cap: 'round' });
+        node.addChild(g);
+        return { def, node };
+      }
+      case 'window': {
+        const rng = new Rng(def.seed);
+        const g = new Graphics();
+        const wx = w * (def.x - def.w / 2),
+          wy = h * def.y,
+          ww = w * def.w,
+          wh = h * def.h;
+        const r = ww / 2;
+        const archTop = wy + r;
+        const opening = (gfx: Graphics) =>
+          gfx
+            .moveTo(wx, wy + wh)
+            .lineTo(wx, archTop)
+            .arc(wx + r, archTop, r, Math.PI, 0)
+            .lineTo(wx + ww, wy + wh)
+            .closePath();
+        opening(g).fill(hex(def.sky));
+        // Stars.
+        for (let i = 0; i < 24; i++)
+          g.circle(
+            wx + rng.next() * ww,
+            wy + r * 0.4 + rng.next() * wh * 0.4,
+            0.6 + rng.next(),
+          ).fill({ color: 0xf3e9d2, alpha: 0.4 + rng.next() * 0.5 });
+        // Towers and bridges of the library-city.
+        const skyline = wy + wh * 0.62;
+        for (let x = wx + 2; x < wx + ww - 4;) {
+          const tw = ww * (0.06 + rng.next() * 0.08);
+          const th = wh * (0.08 + rng.next() * 0.22);
+          const tx = Math.min(x, wx + ww - tw - 2);
+          g.rect(tx, skyline - th, tw, th + 2).fill(hex(def.city));
+          if (rng.chance(0.6))
+            g.poly([
+              tx - 2,
+              skyline - th,
+              tx + tw / 2,
+              skyline - th - tw * 1.1,
+              tx + tw + 2,
+              skyline - th,
+            ]).fill(hex(def.city));
+          if (rng.chance(0.7))
+            g.rect(tx + tw * 0.35, skyline - th * 0.6, tw * 0.3, tw * 0.4).fill({
+              color: hex(def.lantern),
+              alpha: 0.8,
+            });
+          x += tw + ww * 0.02;
+        }
+        // Empty street, then the canal full of lantern boats.
+        g.rect(wx, skyline, ww, wh * 0.1).fill({ color: hex(def.city), alpha: 0.85 });
+        const canalY = skyline + wh * 0.1;
+        g.rect(wx, canalY, ww, wy + wh - canalY).fill({ color: hex(def.sky), alpha: 0.9 });
+        for (let i = 0; i < def.boats; i++) {
+          const bx = wx + 6 + rng.next() * (ww - 12);
+          const by = canalY + 6 + rng.next() * (wy + wh - canalY - 10);
+          g.circle(bx, by, 7).fill({ color: hex(def.lantern), alpha: 0.18 });
+          g.circle(bx, by, 2.2).fill(hex(def.lantern));
+          g.moveTo(bx, by + 3)
+            .lineTo(bx, by + 7)
+            .stroke({ color: hex(def.lantern), width: 1, alpha: 0.4 });
+        }
+        // Mullions and frame.
+        const fc = hex(def.frame);
+        g.moveTo(wx + r, wy)
+          .lineTo(wx + r, wy + wh)
+          .moveTo(wx, wy + wh * 0.55)
+          .lineTo(wx + ww, wy + wh * 0.55);
+        g.stroke({ color: fc, width: 5 });
+        opening(g).stroke({ color: fc, width: 12 });
+        opening(g).stroke({ color: 0x2b2238, width: 2, alpha: 0.7 });
+        g.rect(wx - 14, wy + wh, ww + 28, 10)
+          .fill(fc)
+          .stroke({ color: 0x2b2238, width: 1.5, alpha: 0.7 });
+        node.addChild(g);
+        return { def, node };
+      }
+      case 'shelves': {
+        const rng = new Rng(def.seed);
+        const g = new Graphics();
+        const top = h * def.top,
+          bottom = h * def.bottom;
+        const left = def.xMin <= 0 ? x0 : w * def.xMin,
+          right = def.xMax >= 1 ? x1 : w * def.xMax;
+        const rowH = (bottom - top) / def.rows;
+        const wood = hex(def.wood);
+        const a = def.alpha;
+        g.rect(left, top, right - left, bottom - top).fill({ color: wood, alpha: a * 0.55 });
+        for (let r = 0; r < def.rows; r++) {
+          const y0 = top + r * rowH;
+          const shelfY = y0 + rowH;
+          for (let x = left + 6; x < right - 6;) {
+            if (rng.chance(0.06)) {
+              x += 10 + rng.next() * 30; // a gap where a book was taken
+              continue;
+            }
+            const bw = 7 + rng.next() * 9;
+            const bh = rowH * (0.6 + rng.next() * 0.32);
+            const color = hex(rng.pick(def.spines));
+            const lean = rng.chance(0.07) ? (rng.next() - 0.5) * 10 : 0;
+            g.poly([
+              x,
+              shelfY - 3,
+              x + lean,
+              shelfY - 3 - bh,
+              x + lean + bw,
+              shelfY - 3 - bh,
+              x + bw,
+              shelfY - 3,
+            ])
+              .fill({ color, alpha: a })
+              .stroke({ color: 0x2b2238, width: 1, alpha: 0.45 * a });
+            if (rng.chance(0.5))
+              g.rect(x + lean * 0.3 + 1.5, shelfY - 3 - bh * 0.75, bw - 3, 2).fill({
+                color: 0xd9a441,
+                alpha: 0.5 * a,
+              });
+            x += bw + 1;
+          }
+          g.rect(left, shelfY - 4, right - left, 7)
+            .fill({ color: wood, alpha: a })
+            .stroke({ color: 0x2b2238, width: 1.2, alpha: 0.5 * a });
+        }
+        for (let x = left; x <= right; x += Math.max(140, (right - left) / 4))
+          g.rect(x - 4, top, 8, bottom - top).fill({ color: wood, alpha: a });
+        node.addChild(g);
+        return { def, node };
+      }
+      case 'glow': {
+        const s = new Sprite(glowTexture(256));
+        s.anchor.set(0.5);
+        s.position.set(w * def.x, h * def.y);
+        s.width = s.height = h * def.r * 2;
+        s.tint = hex(def.color);
+        s.alpha = def.alpha;
+        s.blendMode = 'add';
+        node.addChild(s);
+        return { def, node };
+      }
+      case 'hole': {
+        // Canvas 2D: a noisy ellipse of bare paper, pencil fray, letters drifting off the rim.
+        const rng = new Rng(def.seed);
+        const n = new ValueNoise(def.seed);
+        const hw = w * def.w,
+          hh = h * def.h;
+        const pad = 60;
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(hw + pad * 2);
+        c.height = Math.ceil(hh + pad * 2);
+        const ctx = c.getContext('2d')!;
+        const cx = c.width / 2,
+          cy = c.height / 2;
+        const rim = (a: number) =>
+          1 + (n.fbm2(Math.cos(a) * 1.4 + 3, Math.sin(a) * 1.4 + 3, 3) - 0.5) * 0.35;
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, hw / 2 + pad);
+        glow.addColorStop(0, 'rgba(251,250,247,0.55)');
+        glow.addColorStop(1, 'rgba(251,250,247,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.beginPath();
+        for (let i = 0; i <= 96; i++) {
+          const a = (i / 96) * Math.PI * 2;
+          const k = rim(a);
+          const px = cx + Math.cos(a) * (hw / 2) * k,
+            py = cy + Math.sin(a) * (hh / 2) * k;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fbfaf7';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(185,180,170,0.9)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 70; i++) {
+          const a = rng.next() * Math.PI * 2;
+          const k = rim(a);
+          const px = cx + Math.cos(a) * (hw / 2) * k,
+            py = cy + Math.sin(a) * (hh / 2) * k;
+          const len = 6 + rng.next() * 18;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len * 0.6);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(120,112,130,0.75)';
+        ctx.font = '11px serif';
+        const glyphs = 'abcdefghijklmnopqrstuvwxyzQH';
+        for (let i = 0; i < 26; i++) {
+          const a = rng.next() * Math.PI * 2;
+          const d = 1.05 + rng.next() * 0.5;
+          ctx.globalAlpha = 1.2 - d * 0.6;
+          ctx.fillText(
+            rng.pick([...glyphs]),
+            cx + Math.cos(a) * (hw / 2) * d,
+            cy + Math.sin(a) * (hh / 2) * d,
+          );
+        }
+        const s = new Sprite(Texture.from(c));
+        s.anchor.set(0.5);
+        s.position.set(w * def.x, h * def.y);
+        node.addChild(s);
+        return { def, node };
+      }
+      case 'arch': {
+        const rng = new Rng(def.seed);
+        const g = new Graphics();
+        const ow = w * def.open;
+        const ox = (w - ow) / 2;
+        const r = ow / 2;
+        const oy = h * 0.06 + r;
+        const stone = hex(def.stone);
+        g.rect(x0, -10, x1 - x0, h + 20).fill(stone);
+        g.moveTo(ox, h + 20)
+          .lineTo(ox, oy)
+          .arc(ox + r, oy, r, Math.PI, 0)
+          .lineTo(ox + ow, h + 20)
+          .closePath()
+          .cut();
+        // Block joints and a worn sill.
+        for (let y = 0; y < h; y += 48)
+          for (let x = x0 + ((y / 48) % 2) * 40; x < x1; x += 80) {
+            const inside = x > ox - 10 && x < ox + ow + 10 && y > oy - r - 10;
+            if (!inside) g.rect(x, y, 80, 48);
+          }
+        g.stroke({ color: 0x2b2238, width: 1, alpha: 0.35 });
+        g.moveTo(ox, h)
+          .lineTo(ox, oy)
+          .arc(ox + r, oy, r, Math.PI, 0)
+          .lineTo(ox + ow, h)
+          .stroke({ color: 0x2b2238, width: 4, alpha: 0.8 });
+        g.rect(ox - 30, h * 0.9, ow + 60, h * 0.1 + 10)
+          .fill(stone)
+          .stroke({ color: 0x2b2238, width: 2, alpha: 0.7 });
+        for (let i = 0; i < 12; i++)
+          g.circle(
+            ox - 20 + rng.next() * (ow + 40),
+            h * 0.92 + rng.next() * h * 0.06,
+            1 + rng.next() * 2,
+          ).fill({
+            color: 0x2b2238,
+            alpha: 0.25,
+          });
         node.addChild(g);
         return { def, node };
       }

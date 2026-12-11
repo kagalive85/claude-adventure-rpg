@@ -1,0 +1,384 @@
+{
+  "kind": "humanoid",
+  "id": "gloam",
+  "name": "Mister Gloam",
+  "height": 178,
+  "faceLibrary": "shadow",
+  "face": {
+    "part": "head",
+    "at": [5, -20],
+    "z": 7,
+    "eyeSpacing": 10,
+    "eyeY": -1,
+    "browY": -9,
+    "mouthY": 10
+  },
+  "palette": {
+    "skin": "#211b2c",
+    "shadow": "#16121f",
+    "eye": "#d8eeff",
+    "coat": "#6d6878",
+    "coatDark": "#55505f",
+    "hat": "#2a2433",
+    "band": "#7a5c9e",
+    "hose": "#2a2433",
+    "boot": "#1f1a27",
+    "brass": "#9a8a6a",
+    "flame": "#dff1ff",
+    "flameCore": "#ffffff",
+    "glass": "#bcd8f0"
+  },
+  "parts": [
+    {
+      "id": "legB",
+      "at": [-4, -26],
+      "z": 1,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -3.5,
+          "y": 0,
+          "w": 7,
+          "h": 22,
+          "fill": "hose",
+          "stroke": true,
+          "shade": true,
+          "r": 3.5
+        },
+        {
+          "type": "rect",
+          "x": -5,
+          "y": 18,
+          "w": 11,
+          "h": 8,
+          "fill": "boot",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "id": "legF",
+      "at": [4, -26],
+      "z": 3,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -3.5,
+          "y": 0,
+          "w": 7,
+          "h": 22,
+          "fill": "hose",
+          "stroke": true,
+          "shade": true,
+          "r": 3.5
+        },
+        {
+          "type": "rect",
+          "x": -5,
+          "y": 18,
+          "w": 11,
+          "h": 8,
+          "fill": "boot",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "id": "armB",
+      "at": [-9, -40],
+      "z": 2.5,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -4,
+          "y": -2,
+          "w": 8,
+          "h": 30,
+          "fill": "coatDark",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        },
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 30,
+          "r": 3.8,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true
+        }
+      ],
+      "parent": "body"
+    },
+    {
+      "id": "body",
+      "at": [0, -24],
+      "z": 4,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -11 -42 Q 0 -46 11 -42 L 15 14 L 4 12 L 0 16 L -4 12 L -15 14 Z",
+          "fill": "coat",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "path",
+          "d": "M -11 -42 L -4 -30 L 0 -42 L 4 -30 L 11 -42 Q 0 -48 -11 -42 Z",
+          "fill": "coatDark",
+          "stroke": true,
+          "shade": true,
+          "strokeWidth": 1.2
+        },
+        {
+          "type": "path",
+          "d": "M 0 -38 L 0 12",
+          "stroke": "$outline",
+          "strokeWidth": 1,
+          "alpha": 0.5
+        },
+        {
+          "type": "circle",
+          "cx": 2.5,
+          "cy": -20,
+          "r": 1.4,
+          "fill": "brass",
+          "stroke": true,
+          "shade": false,
+          "strokeWidth": 0.6
+        },
+        {
+          "type": "circle",
+          "cx": 2.5,
+          "cy": -8,
+          "r": 1.4,
+          "fill": "brass",
+          "stroke": true,
+          "shade": false,
+          "strokeWidth": 0.6
+        },
+        {
+          "type": "circle",
+          "cx": 2.5,
+          "cy": 4,
+          "r": 1.4,
+          "fill": "brass",
+          "stroke": true,
+          "shade": false,
+          "strokeWidth": 0.6
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "at": [1, -44],
+      "z": 6,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -3,
+          "y": -3,
+          "w": 6,
+          "h": 6,
+          "fill": "shadow",
+          "stroke": false,
+          "shade": false
+        },
+        {
+          "type": "circle",
+          "cx": 2,
+          "cy": -22,
+          "r": 21,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        }
+      ],
+      "parent": "body"
+    },
+    {
+      "id": "hat",
+      "at": [0, 0],
+      "z": 9,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 2,
+          "cy": -36,
+          "rx": 31,
+          "ry": 5.5,
+          "fill": "hat",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "path",
+          "d": "M -14 -37 L -12 -86 Q 3 -90 18 -86 L 19 -37 Z",
+          "fill": "hat",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "rect",
+          "x": -13.2,
+          "y": -46,
+          "w": 32.4,
+          "h": 6,
+          "fill": "band",
+          "stroke": true,
+          "shade": false,
+          "strokeWidth": 1.2
+        },
+        {
+          "type": "path",
+          "d": "M -10 -80 Q 2 -83 15 -80",
+          "stroke": "$outline",
+          "strokeWidth": 1,
+          "alpha": 0.4
+        }
+      ],
+      "parent": "head",
+      "rot": -4
+    },
+    {
+      "id": "brim",
+      "at": [0, 0],
+      "z": 7.5,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -25 -33 Q 2 -24 31 -33 L 31 -30 Q 2 -18 -25 -30 Z",
+          "fill": "shadow",
+          "stroke": false,
+          "shade": false,
+          "alpha": 0.55
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "id": "armF",
+      "at": [9, -40],
+      "z": 11,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -4,
+          "y": -2,
+          "w": 8,
+          "h": 28,
+          "fill": "coat",
+          "stroke": true,
+          "shade": true,
+          "r": 4,
+          "rim": true
+        },
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 28,
+          "r": 3.8,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true
+        }
+      ],
+      "parent": "body",
+      "rot": -28
+    },
+    {
+      "id": "lantern",
+      "at": [0, 28],
+      "z": 11.5,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -5 0 Q 0 -6 5 0",
+          "stroke": "brass",
+          "strokeWidth": 1.6
+        },
+        {
+          "type": "rect",
+          "x": -6,
+          "y": 2,
+          "w": 12,
+          "h": 3,
+          "fill": "brass",
+          "stroke": true,
+          "shade": true,
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": -6,
+          "y": 4.5,
+          "w": 12,
+          "h": 15,
+          "fill": "glass",
+          "stroke": true,
+          "shade": false,
+          "alpha": 0.55,
+          "strokeWidth": 1.2
+        },
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 12,
+          "r": 9,
+          "fill": "flame",
+          "stroke": false,
+          "shade": false,
+          "alpha": 0.22
+        },
+        {
+          "type": "path",
+          "d": "M 0 6 Q 4 11 0 17 Q -4 11 0 6 Z",
+          "fill": "flame",
+          "stroke": false,
+          "shade": false
+        },
+        {
+          "type": "path",
+          "d": "M 0 9 Q 2 12 0 15 Q -2 12 0 9 Z",
+          "fill": "flameCore",
+          "stroke": false,
+          "shade": false
+        },
+        {
+          "type": "path",
+          "d": "M -6 4.5 L -6 19.5 M 6 4.5 L 6 19.5 M 0 4.5 L 0 6",
+          "stroke": "brass",
+          "strokeWidth": 1.4
+        },
+        {
+          "type": "rect",
+          "x": -7,
+          "y": 19,
+          "w": 14,
+          "h": 3,
+          "fill": "brass",
+          "stroke": true,
+          "shade": true,
+          "strokeWidth": 1
+        }
+      ],
+      "parent": "armF",
+      "rot": 28,
+      "spring": {
+        "gain": 0.14,
+        "stiffness": 28,
+        "damping": 3,
+        "limit": 40
+      }
+    }
+  ]
+}

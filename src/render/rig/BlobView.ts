@@ -3,7 +3,7 @@ import { HOLD_CLIPS, makeJitter, type Actor, type ActorEvent, type PlayOptions }
 import { ease, eventsBetween } from './anim';
 import type { Baked, RigBaker } from './baker';
 import { blobBodyShapes, blobDripShapes, blobEyeShapes } from './blobShape';
-import type { BlobRig } from './schema';
+import { type BlobMood, type BlobRig } from './schema';
 
 /**
  * Ink-blob actors (Smudge, Blots). No skeleton: one baked body squashed and stretched by
@@ -120,6 +120,41 @@ export interface BlobViewOptions {
   seed?: string;
 }
 
+interface Mood {
+  eyes: 'open' | 'happy' | 'closed';
+  eyeSx: number;
+  eyeSy: number;
+  eyeDy: number;
+  sx: number;
+  sy: number;
+  tears?: boolean;
+  stare?: boolean;
+}
+const mood = (m: Partial<Mood>): Mood => ({
+  eyes: 'open',
+  eyeSx: 1,
+  eyeSy: 1,
+  eyeDy: 0,
+  sx: 1,
+  sy: 1,
+  ...m,
+});
+const MOODS: Record<BlobMood, Mood> = {
+  neutral: mood({}),
+  happy: mood({ eyes: 'happy', sy: 1.04 }),
+  laugh: mood({ eyes: 'happy', sy: 1.06, sx: 0.97 }),
+  proud: mood({ eyes: 'happy', sy: 1.14, sx: 0.93 }),
+  smug: mood({ eyeSy: 0.6, eyeDy: 1.5, sy: 1.05 }),
+  sad: mood({ eyeSy: 0.75, eyeDy: 3, sy: 0.84, sx: 1.12 }),
+  tearful: mood({ eyeSy: 0.8, eyeDy: 3, sy: 0.82, sx: 1.14, tears: true }),
+  worried: mood({ eyeSx: 0.9, eyeSy: 1.08, sy: 0.95, sx: 1.03 }),
+  surprised: mood({ eyeSx: 1.3, eyeSy: 1.3, sy: 1.1, sx: 0.94 }),
+  angry: mood({ eyeSy: 0.5, eyeDy: 1, sy: 0.97, sx: 1.05 }),
+  determined: mood({ eyeSy: 0.62, sy: 1.04 }),
+  hurt: mood({ eyes: 'closed', sy: 0.9, sx: 1.08 }),
+  stare: mood({ eyeSx: 1.12, eyeSy: 1.12, stare: true }),
+};
+
 export class BlobView implements Actor {
   readonly view = new Container();
   private readonly body = new Container();
@@ -144,6 +179,10 @@ export class BlobView implements Actor {
   private flashLeft = 0;
   private time = 0;
   private expressionClosed = false;
+  private mood: Mood = MOODS.neutral;
+  /** Eased copy of the mood's body squash, so expression changes don't pop. */
+  private moodBody = { sx: 1, sy: 1 };
+  private tears: Sprite[] = [];
 
   constructor(
     readonly def: BlobRig,
@@ -205,9 +244,21 @@ export class BlobView implements Actor {
       opts.then !== undefined ? opts.then : c.loop || HOLD_CLIPS.has(name) ? null : 'idle';
   }
 
-  /** Blobs only distinguish "eyes shut" expressions (happy/laugh/hurt). */
+  /**
+   * Blobs have no face parts: mood is eye shape plus body squash (art_direction_spec.md §4:
+   * tall when proud, a puddle when sad). Tearful adds ink tears.
+   */
   setExpression(expression: string): void {
-    this.expressionClosed = ['happy', 'laugh', 'proud'].includes(expression);
+    this.mood = MOODS[expression as BlobMood] ?? MOODS.neutral;
+    this.expressionClosed = this.mood.eyes === 'happy';
+    const wantTears = this.mood.tears ? 2 : 0;
+    while (this.tears.length < wantTears) {
+      const t = new Sprite(this.dripBaked.texture);
+      t.alpha = 0.85;
+      this.tears.push(t);
+      this.body.addChild(t);
+    }
+    for (const t of this.tears) t.visible = wantTears > 0;
   }
 
   setFacing(dir: 1 | -1): void {
@@ -235,6 +286,13 @@ export class BlobView implements Actor {
     const t = clip.loop ? this.elapsed % clip.duration : Math.min(this.elapsed, clip.duration);
     const p = pose(this.current, t, clip.duration);
 
+    // Mood squash eases in, then multiplies the clip pose.
+    const ease = Math.min(1, dt * 10);
+    this.moodBody.sx += (this.mood.sx - this.moodBody.sx) * ease;
+    this.moodBody.sy += (this.mood.sy - this.moodBody.sy) * ease;
+    p.sx *= this.moodBody.sx;
+    p.sy *= this.moodBody.sy;
+
     // Body: scale about the feet.
     const s = this.bodySprite;
     const k = 1 / this.bodyBaked.resolution;
@@ -245,24 +303,40 @@ export class BlobView implements Actor {
 
     // Eyes ride the body.
     if (this.blinkLeft > 0) this.blinkLeft -= dt;
-    else if ((this.blinkIn -= dt) <= 0) {
+    else if (!this.mood.stare && (this.blinkIn -= dt) <= 0) {
       this.blinkLeft = 0.12;
       this.blinkIn = 2 + this.jitter() * 3;
     }
     const happy = this.expressionClosed || this.current === 'victory';
+    const m = this.mood;
     const eb = happy
       ? this.happyEye
-      : p.eyesClosed || this.blinkLeft > 0
+      : p.eyesClosed || this.blinkLeft > 0 || m.eyes === 'closed'
         ? this.closedEye
         : this.openEye;
     const { spacing, y } = this.def.eyes;
-    const cy = -this.def.body.radius * this.def.body.stretch + y;
-    const dx = 4 + p.lookX * 2; // eyes sit forward (3/4 view)
+    const cy = -this.def.body.radius * this.def.body.stretch + y + m.eyeDy;
+    // Eyes sit forward (3/4 view), except for the one-per-chapter stare at the camera.
+    const dx = m.stare ? 0 : 4 + p.lookX * 2;
+    const open = eb === this.openEye;
+    const esx = open ? m.eyeSx : 1,
+      esy = open ? m.eyeSy : 1;
     this.eyes.forEach((e, i) => {
       const ex = dx + (i === 0 ? -spacing / 2 : spacing / 2);
       e.texture = eb.texture;
-      e.scale.set(k * p.sx, k * p.sy);
-      e.position.set(p.x + (ex + eb.x) * p.sx, p.y + (cy + eb.y) * p.sy);
+      e.scale.set(k * p.sx * esx, k * p.sy * esy);
+      e.position.set(
+        p.x + (ex + eb.x * esx) * p.sx,
+        p.y + (cy + eb.y * esy + (1 - esy) * eb.texture.height * k * 0.5) * p.sy,
+      );
+    });
+    this.tears.forEach((t, i) => {
+      const ex = dx + (i === 0 ? -spacing / 2 : spacing / 2);
+      const ph = (this.time * 1.4 + i * 0.5) % 1;
+      const kd = 1 / this.dripBaked.resolution;
+      t.scale.set(kd * 0.6, kd * (0.6 + ph * 0.8));
+      t.alpha = 0.9 * (1 - ph);
+      t.position.set(p.x + (ex + this.dripBaked.x * 0.6) * p.sx, p.y + (cy + 6 + ph * 14) * p.sy);
     });
 
     // Drips stretch and snap back on their own slow loop.

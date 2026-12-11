@@ -1,0 +1,226 @@
+{
+  "id": "shadow",
+  "palette": {
+    "eye": "#d8eeff",
+    "brow": "#d8eeff",
+    "mouthInner": "#000000",
+    "tongue": "#000000",
+    "freckle": "#000000",
+    "skin": "#211b2c"
+  },
+  "eyes": {
+    "open": {
+      "mirror": false,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 5.5,
+          "ry": 4.5,
+          "fill": "eye",
+          "alpha": 0.18
+        },
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 2.4,
+          "ry": 2.8,
+          "fill": "eye"
+        }
+      ]
+    },
+    "narrow": {
+      "mirror": true,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 5.5,
+          "ry": 4.5,
+          "fill": "eye",
+          "alpha": 0.18
+        },
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0.5,
+          "rx": 2.8,
+          "ry": 1.1,
+          "fill": "eye"
+        }
+      ]
+    },
+    "wide": {
+      "mirror": false,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 5.5,
+          "ry": 4.5,
+          "fill": "eye",
+          "alpha": 0.18
+        },
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 0,
+          "r": 3.4,
+          "fill": "eye"
+        }
+      ]
+    },
+    "happy": {
+      "mirror": false,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 5.5,
+          "ry": 4.5,
+          "fill": "eye",
+          "alpha": 0.18
+        },
+        {
+          "type": "path",
+          "d": "M -2.8 1 Q 0 -2.6 2.8 1",
+          "stroke": "eye",
+          "strokeWidth": 1.6
+        }
+      ]
+    },
+    "sad": {
+      "mirror": true,
+      "shapes": [
+        {
+          "type": "ellipse",
+          "cx": 0,
+          "cy": 0,
+          "rx": 5.5,
+          "ry": 4.5,
+          "fill": "eye",
+          "alpha": 0.18
+        },
+        {
+          "type": "path",
+          "d": "M -2.6 -1.6 L 2.6 0 L 2.2 1.6 Q 0 2.6 -2.2 1.4 Z",
+          "fill": "eye"
+        }
+      ]
+    },
+    "closed": {
+      "mirror": false,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -2.8 0.5 L 2.8 0.5",
+          "stroke": "eye",
+          "strokeWidth": 1.2,
+          "alpha": 0.6
+        }
+      ]
+    }
+  },
+  "brows": {
+    "none": {
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 0,
+          "r": 0.5,
+          "fill": "eye",
+          "alpha": 0
+        }
+      ],
+      "mirror": false
+    }
+  },
+  "mouths": {
+    "none": {
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 0,
+          "cy": 0,
+          "r": 0.5,
+          "fill": "eye",
+          "alpha": 0
+        }
+      ]
+    }
+  },
+  "extras": {},
+  "expressions": {
+    "neutral": {
+      "eyes": "open",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "happy": {
+      "eyes": "happy",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "laugh": {
+      "eyes": "happy",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "sad": {
+      "eyes": "sad",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "angry": {
+      "eyes": "narrow",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "surprised": {
+      "eyes": "wide",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "worried": {
+      "eyes": "sad",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "determined": {
+      "eyes": "narrow",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "smug": {
+      "eyes": "narrow",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "hurt": {
+      "eyes": "closed",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "tearful": {
+      "eyes": "sad",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "proud": {
+      "eyes": "happy",
+      "brows": "none",
+      "mouth": "none"
+    },
+    "stare": {
+      "eyes": "open",
+      "brows": "none",
+      "mouth": "none"
+    }
+  }
+}

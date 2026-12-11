@@ -28,6 +28,31 @@ export const BATTLE_PROGRESSION: Chord[] = [
   { notes: [45, 52, 61, 64, 69], beats: 4 }, // A
 ];
 
+/** "Lantern Festival" (Quillhaven): a gentle G major loop with sevenths, unhurried. */
+export const QUIET_PROGRESSION: Chord[] = [
+  { notes: [43, 55, 59, 62, 66], beats: 8 }, // Gmaj7
+  { notes: [40, 55, 59, 62, 64], beats: 8 }, // Em7
+  { notes: [36, 52, 55, 59, 64], beats: 8 }, // Cmaj7
+  { notes: [38, 54, 57, 62, 66], beats: 8 }, // D
+];
+export const QUIET_SCALE = [74, 76, 79, 81, 83, 86, 88, 91];
+
+/** "The Lantern Man" (Gloam, the Pale Shore): A minor with a Phrygian-tinged turn, sparse. */
+export const MYSTERY_PROGRESSION: Chord[] = [
+  { notes: [45, 52, 57, 60, 64], beats: 8 }, // Am
+  { notes: [41, 53, 57, 60, 65], beats: 8 }, // F
+  { notes: [38, 50, 57, 62, 65], beats: 8 }, // Dm
+  { notes: [40, 52, 56, 59, 64], beats: 8 }, // E
+];
+export const MYSTERY_SCALE = [69, 72, 74, 76, 79, 81, 84, 86];
+
+/** "The White": one suspended cluster held almost forever; a few whole-tone notes. */
+export const WHITE_PROGRESSION: Chord[] = [
+  { notes: [50, 57, 64, 69], beats: 16 },
+  { notes: [50, 56, 64, 68], beats: 16 },
+];
+export const WHITE_SCALE = [76, 78, 80, 82, 84, 86, 88];
+
 /** B minor pentatonic (B D E F# A) for the battle melody. */
 export const BATTLE_SCALE = [71, 74, 76, 78, 81, 83, 86, 88];
 

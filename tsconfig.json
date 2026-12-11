@@ -15,11 +15,13 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "paths": {
       "@/*": ["./src/*"],
-      "@data/*": ["./data/*"]
+      "@data/*": ["./data/*"],
+      "@content/*": ["./content/*"]
     }
   },
   "include": ["src", "tests", "tools", "data", "vite.config.ts", "eslint.config.js"]

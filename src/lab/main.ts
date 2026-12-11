@@ -30,6 +30,16 @@ const LINEUP: { rig: string; facing: 1 | -1; misprint?: boolean }[] = [
   { rig: 'blot', facing: -1, misprint: true },
 ];
 
+/** The story cast as they appear in scenes (M4). */
+const CAST: { rig: string; facing: 1 | -1 }[] = [
+  { rig: 'orrin', facing: 1 },
+  { rig: 'ilse', facing: 1 },
+  { rig: 'smudge', facing: 1 },
+  { rig: 'bastian', facing: -1 },
+  { rig: 'pip', facing: -1 },
+  { rig: 'gloam', facing: -1 },
+];
+
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const app = new Application();
@@ -94,9 +104,9 @@ async function boot(): Promise<void> {
     for (const s of slots) s.actor.destroy();
     slots = [];
   };
-  const setLineup = () => {
+  const setLineup = (list: { rig: string; facing: 1 | -1; misprint?: boolean }[] = LINEUP) => {
     clearSlots();
-    slots = LINEUP.map((l, i) => ({
+    slots = list.map((l, i) => ({
       actor: spawn(l.rig, l.facing, l.misprint, `${l.rig}${i}`),
       rig: l.rig,
       home: { x: 0, y: 0 },
@@ -207,7 +217,8 @@ async function boot(): Promise<void> {
     layout();
   });
   button(gView, 'demo', demo);
-  button(gView, 'lineup', setLineup);
+  button(gView, 'lineup', () => setLineup());
+  button(gView, 'cast', () => setLineup(CAST));
   button(gView, 'stress 12', () => setStress(12));
   button(gView, 'stress 24', () => setStress(24));
   let camT = 0,
@@ -321,7 +332,8 @@ async function boot(): Promise<void> {
       silhouette = on;
       for (const s of slots) s.actor.view.filters = on ? [silhouetteFilter] : [];
     },
-    lineup: setLineup,
+    lineup: () => setLineup(),
+    cast: () => setLineup(CAST),
     demo,
     /** Stop the clock so `advance` can step actors deterministically for screenshots. */
     freeze(on: boolean) {

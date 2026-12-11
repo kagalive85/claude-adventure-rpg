@@ -1,0 +1,284 @@
+{
+  "kind": "humanoid",
+  "id": "orrin",
+  "name": "Orrin Vael",
+  "height": 150,
+  "face": {
+    "part": "head",
+    "at": [6, -19],
+    "z": 7,
+    "eyeSpacing": 9,
+    "eyeY": 0,
+    "browY": -9,
+    "mouthY": 11
+  },
+  "palette": {
+    "skin": "#ecc9a6",
+    "eye": "#4a3a3a",
+    "brow": "#e6e1d6",
+    "hair": "#ece8df",
+    "hairShade": "#cfc9bd",
+    "robe": "#26222f",
+    "robeLight": "#3a3546",
+    "trim": "#c8ccd4",
+    "boot": "#2a2230",
+    "hose": "#3a3546",
+    "ink": "#2b2238"
+  },
+  "parts": [
+    {
+      "id": "legB",
+      "at": [-4.5, -20],
+      "z": 1,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -4.5,
+          "y": 0,
+          "w": 9,
+          "h": 14,
+          "fill": "hose",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        },
+        {
+          "type": "rect",
+          "x": -5.5,
+          "y": 10,
+          "w": 12,
+          "h": 8,
+          "fill": "boot",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "id": "legF",
+      "at": [4.5, -20],
+      "z": 3,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -4.5,
+          "y": 0,
+          "w": 9,
+          "h": 14,
+          "fill": "hose",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        },
+        {
+          "type": "rect",
+          "x": -5.5,
+          "y": 10,
+          "w": 12,
+          "h": 8,
+          "fill": "boot",
+          "stroke": true,
+          "shade": true,
+          "r": 4
+        }
+      ]
+    },
+    {
+      "id": "armB",
+      "at": [-11, -44],
+      "z": 2.5,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -5 -2 L 5 -2 L 8 20 L -7 20 Z",
+          "fill": "robeLight",
+          "stroke": true,
+          "shade": true
+        },
+        {
+          "type": "circle",
+          "cx": 0.5,
+          "cy": 22,
+          "r": 4.5,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true
+        }
+      ],
+      "parent": "body"
+    },
+    {
+      "id": "body",
+      "at": [0, -18],
+      "z": 4,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -14 -46 Q 0 -51 14 -46 L 18 16 Q 0 19 -18 16 Z",
+          "fill": "robe",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "path",
+          "d": "M 0 -46 L 0 16",
+          "stroke": "trim",
+          "strokeWidth": 1.6,
+          "alpha": 0.9
+        },
+        {
+          "type": "path",
+          "d": "M -18 14 Q 0 17 18 14",
+          "stroke": "trim",
+          "strokeWidth": 2.2,
+          "alpha": 0.95
+        },
+        {
+          "type": "path",
+          "d": "M -16 10 Q 0 13 16 10",
+          "stroke": "trim",
+          "strokeWidth": 1,
+          "alpha": 0.6
+        },
+        {
+          "type": "path",
+          "d": "M -7 -47 L 0 -38 L 7 -47 Z",
+          "fill": "robeLight",
+          "stroke": true,
+          "shade": true,
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": -14.5,
+          "y": -18,
+          "w": 29,
+          "h": 4,
+          "fill": "ink",
+          "stroke": true,
+          "shade": true,
+          "strokeWidth": 1
+        }
+      ],
+      "rot": 5
+    },
+    {
+      "id": "hairBack",
+      "at": [0, 0],
+      "z": 5,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -22 -30 Q -25 -20 -21 -17 L -12 -24 L 20 -24 Q 27 -22 25 -32 Q 2 -48 -22 -30 Z",
+          "fill": "hairShade",
+          "stroke": true,
+          "shade": true
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "id": "head",
+      "at": [1, -46],
+      "z": 6,
+      "shapes": [
+        {
+          "type": "rect",
+          "x": -3.5,
+          "y": -3,
+          "w": 7,
+          "h": 6,
+          "fill": "skin",
+          "stroke": false,
+          "shade": false
+        },
+        {
+          "type": "circle",
+          "cx": 2,
+          "cy": -24,
+          "r": 23,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        }
+      ],
+      "parent": "body",
+      "rot": -3
+    },
+    {
+      "id": "beard",
+      "at": [0, 0],
+      "z": 6.6,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -12 -10 Q -10 6 5 7 Q 19 5 20 -10 Q 17 -1 13 -2 Q 5 2 -3 -2 Q -8 -2 -12 -10 Z",
+          "fill": "hair",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "path",
+          "d": "M 0 2 Q 5 4 10 2",
+          "stroke": "hairShade",
+          "strokeWidth": 1,
+          "alpha": 0.7
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "id": "hairFront",
+      "at": [0, 0],
+      "z": 8,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -21 -32 Q -18 -48 3 -48 Q 24 -48 25 -32 Q 20 -41 10 -42 Q -4 -43 -21 -32 Z",
+          "fill": "hair",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        }
+      ],
+      "parent": "head"
+    },
+    {
+      "id": "armF",
+      "at": [11, -44],
+      "z": 11,
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M -5 -2 L 5 -2 L 9 20 L -6 20 Z",
+          "fill": "robe",
+          "stroke": true,
+          "shade": true,
+          "rim": true
+        },
+        {
+          "type": "path",
+          "d": "M -6 19 L 9 19",
+          "stroke": "trim",
+          "strokeWidth": 1.6,
+          "alpha": 0.9
+        },
+        {
+          "type": "circle",
+          "cx": 1.5,
+          "cy": 22.5,
+          "r": 4.5,
+          "fill": "skin",
+          "stroke": true,
+          "shade": true
+        }
+      ],
+      "parent": "body",
+      "rot": -6
+    }
+  ]
+}

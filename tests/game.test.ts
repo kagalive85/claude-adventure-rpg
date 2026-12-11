@@ -5,6 +5,16 @@ import { SaveManager } from '../src/core/save/saveManager';
 import { MemoryStorage } from '../src/core/save/storage';
 import { content } from '../src/data/registry';
 
+/** Let queued microtasks (scene end handlers) run. */
+const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+
+async function skipScene(game: Game) {
+  const s = game.scene.value!;
+  s.skipScene();
+  s.finish();
+  await tick();
+}
+
 function makeGame(storage = new MemoryStorage()) {
   const clock = new ManualClock(Date.UTC(2026, 11, 11, 9));
   let n = 0;
@@ -20,11 +30,12 @@ describe('Game', () => {
     expect(game.hasContinue).toBe(false);
   });
 
-  it('new game writes an autosave and enters the hub', async () => {
+  it('new game writes an autosave and opens the first Prologue scene', async () => {
     const { game } = makeGame();
     await game.init();
     await game.newGame();
-    expect(game.screen.value).toBe('hub');
+    expect(game.screen.value).toBe('scene');
+    expect(game.scene.value?.knot).toBe('s_p0');
     expect(game.save.value?.account.scribeName).toBe('Ilse');
     expect(game.hasContinue).toBe(true);
   });
@@ -42,7 +53,7 @@ describe('Game', () => {
     await b.game.init();
     expect(b.game.hasContinue).toBe(true);
     await b.game.continueGame();
-    expect(b.game.screen.value).toBe('hub');
+    expect(b.game.screen.value).toBe('scene');
     expect(b.game.save.value?.playTimeMs).toBe(90_000);
     expect(saveId).toBeDefined();
     expect(b.game.save.value?.saveId).toBe(saveId);
@@ -59,7 +70,7 @@ describe('Game', () => {
     await other.game.init();
     await other.game.importText(text);
     expect(other.game.save.value?.currencies.gilt).toBe(777);
-    expect(other.game.screen.value).toBe('hub');
+    expect(other.game.screen.value).toBe('scene');
   });
 
   it('does not count play time on the title screen', async () => {
@@ -90,44 +101,107 @@ describe('Game', () => {
     expect(game.loadError.value?.slot).toBe('slot2');
   });
 
-  it('plays the prologue: stars saved, recruits joined, next stage unlocked', async () => {
+  it('plays the whole Prologue from New Game to the Scriptorium', async () => {
+    const { game, storage } = makeGame();
+    await game.init();
+    await game.newGame();
+
+    // P-0: read it properly, with a choice.
+    const s0 = game.scene.value!;
+    expect(s0.knot).toBe('s_p0');
+    for (let i = 0; i < 400 && !s0.ended.value; i++) {
+      if (s0.choices.value) s0.choose(s0.choices.value[1]!.index);
+      else {
+        s0.update(5); // finish any pause / reveal
+        s0.advance();
+      }
+    }
+    await tick();
+    expect(game.save.value!.progress.inkVars.orrin_gift_response).toBe('suspicious');
+    expect(game.save.value!.progress.seenLines.length).toBeGreaterThan(20);
+
+    // P-0b, then P-1's pre-scene, then prep.
+    expect(game.scene.value?.knot).toBe('s_p0b');
+    await skipScene(game);
+    expect(game.scene.value?.knot).toBe('s_p1_pre');
+    await skipScene(game);
+    expect(game.screen.value).toBe('prep');
+    expect(game.stageId.value).toBe('P-1');
+
+    const win = async (stageId: string) => {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        if (attempt) game.retryBattle();
+        else game.startBattle({ cutIns: false });
+        const s = game.session.value!;
+        s.setAuto(true);
+        s.speed.value = 3;
+        for (let i = 0; i < 20000 && !s.ended.value; i++) s.update(1 / 30);
+        if (s.ended.value?.result === 'victory') return;
+      }
+      throw new Error(`could not win ${stageId}`);
+    };
+
+    await win('P-1');
+    expect(game.outcome.value?.recruits).toEqual(['bastian']);
+    game.afterBattle();
+    expect(game.scene.value?.knot).toBe('s_p1_post');
+    await skipScene(game);
+    expect(game.scene.value?.knot).toBe('s_p2_pre');
+    // Skipping takes the first choice: Pip +15, held until he joins.
+    await skipScene(game);
+    expect(game.save.value!.progress.pendingAffinity.pip).toBe(15);
+    expect(game.stageId.value).toBe('P-2');
+
+    await win('P-2');
+    const pip = game.save.value!.roster.find((h) => h.id === 'pip');
+    expect(pip?.affinity).toBe(15);
+    expect(game.save.value!.progress.pendingAffinity.pip).toBeUndefined();
+    game.afterBattle();
+    await skipScene(game); // s_p2_post
+    expect(game.scene.value?.knot).toBe('s_p3_pre');
+    await skipScene(game);
+
+    await win('P-3');
+    game.afterBattle();
+    expect(game.scene.value?.knot).toBe('s_p3_post');
+    expect(game.scriptoriumOpen).toBe(false);
+    await skipScene(game);
+    expect(game.screen.value).toBe('hub');
+    expect(game.scriptoriumOpen).toBe(true);
+
+    // A replayed stage does not replay its scenes and returns to the story map.
+    game.openNode({ id: 'P-1', kind: 'stage' });
+    expect(game.screen.value).toBe('prep');
+    await win('P-1');
+    game.afterBattle();
+    expect(game.screen.value).toBe('story');
+
+    // Loading the tale again lands in the Scriptorium.
+    await game.flush();
+    const again = makeGame(storage);
+    await again.game.init();
+    await again.game.continueGame();
+    expect(again.game.screen.value).toBe('hub');
+  });
+
+  it('locks story nodes until the previous one is done', async () => {
     const { game } = makeGame();
     await game.init();
     await game.newGame();
-    const p2 = content().stages.get('P-2')!;
-    expect(game.isStageUnlocked(p2)).toBe(false);
-
-    const play = (id: string) => {
-      game.openPrep(id);
-      expect(game.screen.value).toBe('prep');
-      game.startBattle({ cutIns: false });
-      const s = game.session.value!;
-      s.setAuto(true);
-      s.speed.value = 3;
-      for (let i = 0; i < 20000 && !s.ended.value; i++) s.update(1 / 30);
-      return s.ended.value!;
-    };
-
-    const end1 = play('P-1');
-    expect(end1.result).toBe('victory');
-    expect(game.stageStars('P-1')).toBeGreaterThan(0);
-    expect(game.outcome.value?.firstClear).toBe(true);
-    expect(game.isStageUnlocked(p2)).toBe(true);
-
-    const end2 = play('P-2');
-    expect(end2.result).toBe('victory');
-    expect(game.save.value!.roster.map((h) => h.id)).toContain('pip');
-
-    game.leaveBattle();
-    expect(game.screen.value).toBe('story');
-    expect(game.session.value).toBeNull();
+    const prologue = content().chapters[0]!;
+    expect(game.nodeUnlocked(prologue, 0)).toBe(true);
+    expect(game.nodeUnlocked(prologue, 1)).toBe(false);
+    expect(game.isStageUnlocked(content().stages.get('P-1')!)).toBe(false);
+    await skipScene(game);
+    expect(game.nodeUnlocked(prologue, 1)).toBe(true);
   });
 
   it('placeHero swaps occupants', async () => {
     const { game } = makeGame();
     await game.init();
     await game.newGame();
-    game.openPrep('P-1');
+    for (let i = 0; i < 3; i++) await skipScene(game); // P-0, P-0b, P-1 pre-scene
+    expect(game.screen.value).toBe('prep');
     // P-1 is locked to the story formation in the UI, but the model still swaps correctly.
     game.placeHero('bastian', 0, 1);
     expect(game.formation.value).toEqual([{ hero: 'bastian', lane: 0, row: 1 }]);

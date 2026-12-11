@@ -225,7 +225,7 @@ function ResultsDialog({ session, onLog }: { session: BattleSession; onLog: () =
   return (
     <Dialog
       title={win ? t('results.victory') : t('results.defeat')}
-      onClose={() => game.leaveBattle()}
+      onClose={() => (win ? game.afterBattle() : game.leaveBattle())}
       testId="results"
     >
       {!win && <p>{end.reason === 'timeout' ? t('results.timeout') : t('results.wiped')}</p>}
@@ -261,7 +261,7 @@ function ResultsDialog({ session, onLog }: { session: BattleSession; onLog: () =
             variant="seal"
             sfx="confirm"
             autoFocus
-            onClick={() => game.leaveBattle()}
+            onClick={() => game.afterBattle()}
             testId="results-continue"
           >
             {t('results.continue')}

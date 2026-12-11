@@ -12,7 +12,27 @@ export class SaveFormatError extends Error {
  * Every bump of SAVE_VERSION must add an entry and a test (technical_architecture.md §6).
  */
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  /**
+   * v1 → v2 (M4): story progress. v1 tales started in the Scriptorium, so they keep it open
+   * (flag `scriptorium`) rather than being sent back through the Prologue scenes.
+   */
+  1: (d) => {
+    const progress = (d.progress ?? {}) as Record<string, unknown>;
+    const flags = Array.isArray(progress.flags) ? (progress.flags as string[]) : [];
+    return {
+      ...d,
+      version: 2,
+      progress: {
+        ...progress,
+        flags: flags.includes('scriptorium') ? flags : [...flags, 'scriptorium'],
+        seenScenes: [],
+        seenLines: [],
+        pendingAffinity: {},
+      },
+    };
+  },
+};
 
 export function migrate(
   raw: unknown,

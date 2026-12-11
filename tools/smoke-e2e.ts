@@ -1,6 +1,8 @@
 /**
  * End-to-end smoke test (technical_architecture.md §8.6):
- * M1 — boot → title renders → new game → hub → reload → continue → hub, no console errors.
+ * M1 — boot → title renders; saves, reload → continue → hub; settings; no console errors.
+ * M4 — New Game plays the whole Prologue: VN scenes (advance, backlog, choice, skip + recap)
+ *      threaded through the P-1..P-3 battles, ending in the Scriptorium hub.
  * M2 — Rig Lab loads; silhouette test (Bastian, Pip, Blot read apart in solid black);
  *      stress test with 12 animated rigs (rig update cost within the 60 fps budget).
  * Requires a Playwright install with Chromium. Run after `vite build`.
@@ -87,55 +89,78 @@ async function main(): Promise<void> {
   await page.waitForTimeout(1200);
   await snap('01-title');
 
+  type Tus = { game: { flush(): Promise<void>; scene: { value: { knot: string } | null } } };
+  const knot = () =>
+    page.evaluate(() => (window as unknown as { __tus: Tus }).__tus.game.scene.value?.knot ?? null);
+  /** Skip the current scene: confirm, read the recap card, continue. */
+  const skipScene = async (expect: string) => {
+    await page.getByTestId('dialogue').waitFor();
+    const k = await knot();
+    if (k !== expect) throw new Error(`expected scene ${expect}, got ${String(k)}`);
+    await page.getByTestId('scene-skip-scene').click();
+    await page.getByTestId('skip-confirm-yes').click();
+    await page.getByTestId('recap-continue').click();
+  };
+  const runBattle = async (speedClicks: number, timeout: number) => {
+    await page.getByTestId('battle').waitFor();
+    for (let i = 0; i < speedClicks; i++) await page.getByTestId('battle-speed').click();
+    await page.getByTestId('results').waitFor({ timeout });
+  };
+
+  // ── M4: New Game opens the Prologue as visual-novel scenes ──
   await page.getByTestId('new-game').click();
-  await page.getByTestId('scribe-name').waitFor();
-  await page.waitForTimeout(1000);
-  await snap('02-hub');
-
-  await page.getByTestId('hub-saves').click();
-  await page.getByTestId('slot-slot1').getByText('Save here').click();
-  await page.getByText('Saved to slot 1.').waitFor();
-  await snap('03-saves');
+  await page.getByTestId('dialogue').waitFor();
+  await page.waitForTimeout(1500);
+  await snap('02-scene-open');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Space'); // first press completes the typewriter
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(80);
+  }
+  await page.getByTestId('scene-log').click();
+  await page.getByTestId('backlog').waitFor();
+  await snap('03-scene-backlog');
   await page.keyboard.press('Escape');
+  for (let i = 0; i < 80; i++) {
+    if (await page.evaluate("!!document.querySelector('[data-testid=choice-0]')")) break;
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(300);
+  await snap('04-scene-choice');
+  await page.keyboard.press('2');
+  await page.waitForTimeout(400);
+  await page.getByTestId('scene-skip-scene').click();
+  await page.getByTestId('skip-confirm-yes').click();
+  await page.getByTestId('recap').waitFor();
+  await snap('05-scene-recap');
+  await page.getByTestId('recap-continue').click();
+  await page.getByTestId('dialogue').waitFor();
+  await page.waitForTimeout(1500);
+  await snap('06-scene-white');
+  await skipScene('s_p0b');
 
-  await page.evaluate(() =>
-    (window as unknown as { __tus: { game: { flush(): Promise<void> } } }).__tus.game.flush(),
-  );
-  await page.reload();
-  await page.getByTestId('continue').click();
-  await page.getByTestId('scribe-name').waitFor();
-
-  await page.getByTestId('to-title').click();
-  await page.getByTestId('open-settings').click();
-  await page.getByTestId('settings').waitFor();
-  await snap('04-settings');
-  await page.keyboard.press('Escape');
-
-  // ── M3: Prologue battles ──
-  await page.getByTestId('continue').click();
-  await page.getByTestId('hub-story').click();
-  await page.getByTestId('story').waitFor();
-  await page.waitForTimeout(600);
-  await snap('05-story');
-  await page.getByTestId('stage-P-1').click();
+  // ── M3: Prologue battles, now threaded through their scenes ──
+  await page.waitForTimeout(1200);
+  await snap('07-scene-p1-pre');
+  await skipScene('s_p1_pre');
   await page.getByTestId('prep').waitFor();
-  await snap('06-prep-p1');
+  await snap('08-prep-p1');
   await page.getByTestId('start-battle').click();
   await page.getByTestId('battle').waitFor();
   await page.waitForTimeout(2500);
   await snap('20-battle-p1');
-  await page.getByTestId('battle-speed').click();
-  await page.getByTestId('battle-speed').click(); // 3×
-  await page.getByTestId('results').waitFor({ timeout: 40000 });
+  await runBattle(2, 40000);
   await snap('21-results-p1');
   await page.getByTestId('results-continue').click();
+  await skipScene('s_p1_post');
+  await skipScene('s_p2_pre');
 
   // P-2: formation swap, then a manual Ultimate.
-  await page.getByTestId('stage-P-2').click();
   await page.getByTestId('prep').waitFor();
   await page.getByTestId('cell-1-1').click(); // pick Pip
   await page.getByTestId('cell-2-1').click(); // move to lane 2 back row
-  await snap('07-prep-p2');
+  await snap('09-prep-p2');
   await page.getByTestId('start-battle').click();
   await page.getByTestId('battle').waitFor();
   await page.getByTestId('battle-speed').click(); // 2×
@@ -148,8 +173,14 @@ async function main(): Promise<void> {
   await page.waitForFunction(() => !!document.querySelector('.cut-in'));
   await page.waitForTimeout(200);
   await snap('23-battle-p2-cutin');
-  await page.getByTestId('battle-auto').click();
-  await page.getByTestId('battle-speed').click(); // 3×
+  await page.waitForFunction(() => !document.querySelector('.cut-in'));
+  await page.waitForTimeout(400);
+  await snap('28-battle-p2-bark');
+  // The Ultimate can end the fight on the spot.
+  if (!(await page.evaluate("!!document.querySelector('[data-testid=results]')"))) {
+    await page.getByTestId('battle-auto').click();
+    await page.getByTestId('battle-speed').click(); // 3×
+  }
   await page.getByTestId('results').waitFor({ timeout: 60000 });
   await snap('24-results-p2');
   await page.getByTestId('results').getByText('Battle log').click();
@@ -157,9 +188,11 @@ async function main(): Promise<void> {
   await snap('25-battle-log');
   await page.keyboard.press('Escape');
   await page.getByTestId('results-continue').click();
+  await skipScene('s_p2_post');
+  await skipScene('s_p3_pre');
 
   // P-3: the boss, on Auto at 3×.
-  await page.getByTestId('stage-P-3').click();
+  await page.getByTestId('prep').waitFor();
   await page.getByTestId('start-battle').click();
   await page.getByTestId('battle').waitFor();
   await page.getByTestId('battle-auto').click();
@@ -174,8 +207,42 @@ async function main(): Promise<void> {
     'JSON.stringify(window.__tus.game.save.value.progress.stageStars)',
   )) as string;
   console.log('prologue stars:', stars);
-  if (!stars.includes('P-1') || !stars.includes('P-2'))
+  if (!stars.includes('P-1') || !stars.includes('P-2') || !stars.includes('P-3'))
     throw new Error(`stars not saved: ${stars}`);
+  await page.getByTestId('results-continue').click();
+  await page.getByTestId('dialogue').waitFor();
+  await page.waitForTimeout(1200);
+  await snap('29-scene-p3-post');
+  await skipScene('s_p3_post');
+
+  // ── Exit criterion: the Prologue ends in the Scriptorium hub ──
+  await page.getByTestId('scribe-name').waitFor();
+  await page.waitForTimeout(1000);
+  await snap('30-hub');
+
+  await page.getByTestId('hub-saves').click();
+  await page.getByTestId('slot-slot1').getByText('Save here').click();
+  await page.getByText('Saved to slot 1.').waitFor();
+  await snap('31-saves');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => (window as unknown as { __tus: Tus }).__tus.game.flush());
+  await page.reload();
+  await page.getByTestId('continue').click();
+  await page.getByTestId('scribe-name').waitFor();
+
+  await page.getByTestId('hub-story').click();
+  await page.getByTestId('story').waitFor();
+  await page.waitForTimeout(600);
+  await snap('32-story');
+  await page.getByTestId('story-back').click();
+  await page.getByTestId('scribe-name').waitFor();
+
+  await page.getByTestId('to-title').click();
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings').waitFor();
+  await snap('33-settings');
+  await page.keyboard.press('Escape');
 
   // ---- M2: Rig Lab.
   await page.goto(`http://localhost:${PORT}/lab.html`);

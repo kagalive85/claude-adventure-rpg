@@ -136,7 +136,15 @@ describe('art data', () => {
   it('ships valid rigs, faces and clips', () => {
     expect(validateArt(raw())).toEqual([]);
     const lib = buildArtLibrary();
-    expect([...lib.rigs.keys()].sort()).toEqual(['bastian', 'blot', 'pip', 'smudge']);
+    expect([...lib.rigs.keys()].sort()).toEqual([
+      'bastian',
+      'blot',
+      'gloam',
+      'ilse',
+      'orrin',
+      'pip',
+      'smudge',
+    ]);
   });
   it('catches a missing required part', () => {
     const r = raw();

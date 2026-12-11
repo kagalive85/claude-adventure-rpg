@@ -84,6 +84,63 @@ export const LayerSchema = z.discriminatedUnion('gen', [
     depth: Depth,
   }),
   z.object({
+    /** Arched window onto a night city: towers, a canal of lantern boats, empty streets. */
+    gen: z.literal('window'),
+    seed: z.string(),
+    x: z.number(),
+    y: z.number(),
+    w: z.number().positive(),
+    h: z.number().positive(),
+    frame: Hex,
+    sky: Hex,
+    city: Hex,
+    lantern: Hex,
+    boats: z.number().int().min(0).max(60),
+    depth: Depth,
+  }),
+  z.object({
+    /** Bookshelf bays with seeded spines. `gap` leaves a span free (e.g. for a window). */
+    gen: z.literal('shelves'),
+    seed: z.string(),
+    top: z.number(),
+    bottom: z.number(),
+    xMin: z.number(),
+    xMax: z.number(),
+    rows: z.number().int().min(1).max(10),
+    wood: Hex,
+    spines: z.array(Hex).min(1),
+    alpha: z.number().min(0).max(1).default(1),
+    depth: Depth,
+  }),
+  z.object({
+    /** Soft radial light. */
+    gen: z.literal('glow'),
+    x: z.number(),
+    y: z.number(),
+    r: z.number().positive(),
+    color: Hex,
+    alpha: z.number().min(0).max(1),
+    depth: Depth,
+  }),
+  z.object({
+    /** The white hole where a place was Unwritten: bare paper, frayed pencil edge, drifting letters. */
+    gen: z.literal('hole'),
+    seed: z.string(),
+    x: z.number(),
+    y: z.number(),
+    w: z.number().positive(),
+    h: z.number().positive(),
+    depth: Depth,
+  }),
+  z.object({
+    /** Foreground stone archway framing the view (a tower window). */
+    gen: z.literal('arch'),
+    seed: z.string(),
+    stone: Hex,
+    open: z.number().min(0.3).max(0.95),
+    depth: Depth,
+  }),
+  z.object({
     gen: z.literal('blanking'),
     seed: z.string(),
     side: z.enum(['left', 'right']),

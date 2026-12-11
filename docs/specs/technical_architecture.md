@@ -90,6 +90,13 @@ Stack decision D-09: **TypeScript + PixiJS**. Client-only (D-14). This document 
 - `src/render/battle/BattleScene.ts` subscribes to session events and animates them; it never reads sim state to decide outcomes.
 - Content: `data/kits.json`, `data/enemies.json`, `data/stages.json`, checked by Zod (`src/data/battleSchemas.ts`) and `src/data/validateBattle.ts`.
 
+### 4.2 Narrative (as built, M4)
+- `content/story/*.ink` → compiled at build time by `tools/vite/inkPlugin.ts` (D-46); `src/narrative/library.ts` maps knots to stories.
+- `src/narrative/` is pure (no DOM, clock or audio): `runner.ts` (`StoryRunner`: one beat at a time — line / choices / end, each with parsed stage commands), `tags.ts`, `line.ts`, `markup.ts`, `barks.ts` (`BarkDirector`), `validate.ts`.
+- `src/core/sceneSession.ts` — real-time scene driver: typewriter, auto, skip (seen lines), skip-scene + recap, backlog, portrait staging; publishes signals. `Game.playScene` / `continueStory` / `afterBattle` thread chapter nodes (`data/story/chapters.json`) through scenes and battles (D-49).
+- `src/render/vn/VnScene.ts` draws background crossfades, bust-scale rigs, weather, shake/flash; `src/ui/screens/SceneScreen.tsx` is the dialogue box, choices, backlog and recap.
+- Battle barks: `BattleScene` feeds session events to a `BarkDirector` and draws speech bubbles (D-54).
+
 ## 5. Data Contracts (shapes; Zod schemas to be written)
 
 ```ts
@@ -132,10 +139,10 @@ Settings  { volumes, fontSize, textSpeed, reduceMotion, colourblindAssist, highC
 1. **Typecheck + lint.**
 2. **Unit tests:** formulas (damage, healing, element, crit), status rules, targeting, gacha rates/pity (1M seeded samples), idle accrual and clock rules, save migrations.
 3. **Sim golden tests:** a set of fixed `(seed, team, stage, inputs)` → hashed event logs must match committed snapshots. Changes require an explicit snapshot update in the PR.
-4. **Content validation** (`tools/validate-content`): Zod schemas; hero identity matches `character_bible.md` table (a parsed fixture); ink speaker/expression/bg/knot checks; secret-keyword leak check; line lengths.
+4. **Content validation** (`tools/validate-content`): Zod schemas; hero identity matches `character_bible.md` table (a parsed fixture); ink speaker/expression/bg/knot checks; secret-keyword leak check; line lengths. *Built (M4):* `src/narrative/validate.ts` — compile, speakers, expressions per rig, bg/music/sfx/weather, tags, markup whitelist, ≤ 220-char lines, knot references and recaps, bark heroes, secrets (D-55).
 5. **Balance harness** (`tools/balance`): runs thousands of headless battles: story-recruit-only teams vs every campaign stage at expected levels (must win ≥ 90% with Auto); per-role DPS spread within targets.
 6. **E2E smoke** (Playwright): new game → P-1 win → Recall → save/reload; screenshot diff of the Hub and Battle at fixed seeds.
-   *Now:* title → new game → hub → save → reload → continue → settings; then the Rig Lab: silhouette gate (D-36), 12-rig stress gate (D-37), screenshots of faces and poses stepped by a frozen clock.
+   *Now:* title → new game → the whole Prologue (scenes with advance, backlog, a choice, skip-scene + recap; P-1..P-3 battles incl. a manual Ultimate) → hub → save → reload → continue → story map → settings; then the Rig Lab: silhouette gate (D-36), 12-rig stress gate (D-37), screenshots of faces and poses stepped by a frozen clock.
 
 ## 9. Conventions
 - IDs are `snake_case` strings, stable forever once shipped (saves depend on them).

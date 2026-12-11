@@ -136,4 +136,17 @@ describe('migrations', () => {
     expect(parseSave(good)).toEqual(good);
     expect(() => parseSave({ ...good, currencies: { gilt: -1 } })).toThrow(SaveFormatError);
   });
+
+  it('migrates v1 saves to v2, keeping the Scriptorium open', () => {
+    const v1 = {
+      ...createNewSave(new ManualClock(0), 'old'),
+      version: 1,
+      progress: { stageStars: {}, flags: [], inkVars: {} },
+    };
+    const v2 = parseSave(v1);
+    expect(v2.version).toBe(2);
+    expect(v2.progress.flags).toContain('scriptorium');
+    expect(v2.progress.seenScenes).toEqual([]);
+    expect(v2.progress.pendingAffinity).toEqual({});
+  });
 });

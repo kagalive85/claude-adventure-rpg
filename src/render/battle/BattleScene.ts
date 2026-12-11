@@ -1,6 +1,8 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { AudioEngine, SfxName } from '../../audio/engine';
 import type { BattleSession } from '../../core/battleSession';
+import type { BarkTable } from '../../data/storySchemas';
+import { BarkDirector } from '../../narrative/barks';
 import type { BattleEvent } from '../../sim/events';
 import type { Unit } from '../../sim/types';
 import { BackgroundView } from '../bg/BackgroundView';
@@ -75,19 +77,34 @@ export class BattleScene extends Scene {
   private lastSfx = new Map<SfxName, number>();
   private clock = 0;
   private ended = false;
+  private readonly bubbleLayer = new Container();
+  private readonly bubbles = new Map<number, { box: Container; text: string; age: number }>();
+  private readonly barks: BarkDirector | undefined;
 
   constructor(
     readonly session: BattleSession,
     private readonly audio?: AudioEngine,
+    barkTables?: ReadonlyMap<string, BarkTable>,
   ) {
     super();
+    if (barkTables?.size) this.barks = new BarkDirector(barkTables, session.battle);
   }
 
   build(): void {
     this.bg = new BackgroundView(background(this.session.stage.background));
     this.field.sortableChildren = true;
-    this.root.addChild(this.bg, this.marks, this.field, this.fxLayer, this.numbers);
-    this.unsubscribe = this.session.onEvents((events) => this.handle(events));
+    this.root.addChild(
+      this.bg,
+      this.marks,
+      this.field,
+      this.fxLayer,
+      this.numbers,
+      this.bubbleLayer,
+    );
+    this.unsubscribe = this.session.onEvents((events) => {
+      this.handle(events);
+      this.barks?.handle(events);
+    });
   }
 
   // ------------------------------------------------------------------ layout
@@ -516,6 +533,83 @@ export class BattleScene extends Scene {
       }
     }
     this.drawTelegraphs(adt);
+    this.barks?.update(adt);
+    this.drawBubbles(dt);
+  }
+
+  // ------------------------------------------------------------------ barks
+
+  private drawBubbles(dt: number): void {
+    const live = new Set<number>();
+    for (const bark of this.barks?.active ?? []) {
+      const v = this.views.get(bark.uid);
+      if (!v) continue;
+      live.add(bark.uid);
+      let b = this.bubbles.get(bark.uid);
+      if (!b || b.text !== bark.text) {
+        if (b) b.box.destroy({ children: true });
+        b = { box: this.makeBubble(bark.text, v.unit.side), text: bark.text, age: 0 };
+        this.bubbles.set(bark.uid, b);
+        this.bubbleLayer.addChild(b.box);
+      }
+      b.age += dt;
+      const pop = Math.min(1, b.age / 0.15);
+      b.box.scale.set(0.85 + 0.15 * pop);
+      b.box.alpha = Math.min(pop, bark.life / 0.25, 1);
+      b.box.position.set(v.root.x, v.root.y + this.headY(v) - 18);
+    }
+    for (const [uid, b] of this.bubbles)
+      if (!live.has(uid)) {
+        b.box.destroy({ children: true });
+        this.bubbles.delete(uid);
+      }
+  }
+
+  private makeBubble(text: string, side: 'ally' | 'enemy'): Container {
+    const k = Math.max(0.85, this.ctx.height / 720);
+    const box = new Container();
+    const label = new Text({
+      text,
+      style: {
+        fontFamily: 'Alegreya, Georgia, serif',
+        fontSize: Math.round(14 * k),
+        fill: PALETTE.ink.outline,
+        wordWrap: true,
+        wordWrapWidth: 190 * k,
+        align: 'center',
+        lineHeight: Math.round(17 * k),
+      },
+    });
+    const padX = 10 * k,
+      padY = 6 * k,
+      tail = 9 * k;
+    const w = label.width + padX * 2,
+      h = label.height + padY * 2;
+    // Keep bubbles on screen: allies lean right of the head, enemies left.
+    const lean = side === 'ally' ? 0.3 : 0.7;
+    const x0 = -w * lean,
+      y0 = -h - tail;
+    const g = new Graphics()
+      .roundRect(x0, y0, w, h, 9 * k)
+      .fill({ color: 0xfbf6ea })
+      .stroke({ color: PALETTE.ink.outline, width: 2.5 * k })
+      .poly([-6 * k, -tail - 1, 6 * k, -tail - 1, 0, 0])
+      .fill({ color: 0xfbf6ea });
+    g.moveTo(-6 * k, -tail)
+      .lineTo(0, 0)
+      .lineTo(6 * k, -tail)
+      .stroke({
+        color: PALETTE.ink.outline,
+        width: 2.5 * k,
+      });
+    label.position.set(x0 + padX, y0 + padY);
+    box.addChild(g, label);
+    return box;
+  }
+
+  /** Text of the bark a unit is saying right now (tests). */
+  barkOf(uid: number): string | undefined {
+    return this.barks?.active.find((b) => b.uid === uid)?.text;
   }
 
   private stepTween(v: UnitView, dt: number): void {

@@ -1,0 +1,22 @@
+{
+  "battleStart": [
+    "Right. Shield up. Again.",
+    "Sir, please don't charge first.",
+    "Fine. Let's get this over with."
+  ],
+  "skill": ["Watch your step. Caltrops.", "Sir, that's a trap. Mine.", "Down you go."],
+  "ult": ["Not important?! I'll show you not important!"],
+  "allyDown": ["Sir! …Fine. I'll do it myself.", "Somebody get up. Please."],
+  "kill": ["One more for the tally.", "That's a hedge, sir. Counting it.", "Got it."],
+  "lowHp": ["I'm fine. This is fine.", "Ow. Noted."],
+  "victory": [
+    "Four hundred and thirteen, sir.",
+    "Can we sit down now?",
+    "Done. Somebody write my name."
+  ],
+  "defeat": ["Told you not to charge first.", "…I'm putting that in a footnote."],
+  "hubIdle": ["Who keeps moving my shield?", "There's a lot of books in here."],
+  "duet": {
+    "bastian": [["Sir, your plume's on fire.", "It's MEANT to be on fire, Pip!"]]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "the_white",
+  "name": "The White",
+  "floorY": 0.86,
+  "layers": [
+    {
+      "gen": "sky",
+      "stops": [
+        [0, "#fdfcf9"],
+        [0.7, "#f3efe7"],
+        [1, "#e8e2d6"]
+      ]
+    },
+    {
+      "gen": "shelves",
+      "seed": "qs-left",
+      "top": 0.03,
+      "bottom": 0.8,
+      "xMin": 0,
+      "xMax": 0.37,
+      "rows": 5,
+      "wood": "#c9c3b8",
+      "spines": ["#d8d2c6", "#cfc9bd", "#e0dbd0"],
+      "alpha": 0.35,
+      "depth": 0.3
+    },
+    {
+      "gen": "shelves",
+      "seed": "qs-right",
+      "top": 0.03,
+      "bottom": 0.8,
+      "xMin": 0.63,
+      "xMax": 1,
+      "rows": 5,
+      "wood": "#c9c3b8",
+      "spines": ["#d8d2c6", "#cfc9bd", "#e0dbd0"],
+      "alpha": 0.25,
+      "depth": 0.3
+    },
+    { "gen": "glow", "x": 0.5, "y": 0.4, "r": 0.6, "color": "#ffffff", "alpha": 0.5, "depth": 0.2 },
+    {
+      "gen": "ground",
+      "seed": "qs-floor",
+      "base": 0.8,
+      "color": "#ebe5da",
+      "tuft": "#ddd6c8",
+      "tufts": 0,
+      "depth": 1
+    }
+  ]
+}

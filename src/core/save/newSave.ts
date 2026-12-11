@@ -18,7 +18,14 @@ export function createNewSave(clock: Clock, seed: string, scribeName = 'Ilse'): 
     account: { scribeName, rank: 1, xp: 0 },
     currencies: { gilt: 0, lore: 0, starlitInk: 0, recallQuills: 0 },
     roster: [],
-    progress: { stageStars: {}, flags: [], inkVars: {} },
+    progress: {
+      stageStars: {},
+      flags: [],
+      inkVars: {},
+      seenScenes: [],
+      seenLines: [],
+      pendingAffinity: {},
+    },
     pity: {},
   };
 }

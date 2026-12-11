@@ -3,7 +3,7 @@
     "id": "P-1",
     "name": "The Lantern in the Fog",
     "level": 1,
-    "background": "hollowmere_waystation",
+    "background": "pale_shore",
     "parTime": 10,
     "formation": false,
     "party": [
@@ -27,13 +27,15 @@
         ]
       }
     ],
-    "hints": ["battle.hint.watch"]
+    "hints": ["battle.hint.watch"],
+    "preScene": "s_p1_pre",
+    "postScene": "s_p1_post"
   },
   {
     "id": "P-2",
     "name": "Not Important",
     "level": 3,
-    "background": "hollowmere_waystation",
+    "background": "pale_shore",
     "parTime": 16,
     "requires": "P-1",
     "party": [
@@ -80,7 +82,9 @@
         ]
       }
     ],
-    "hints": ["battle.hint.formation", "battle.hint.ult"]
+    "hints": ["battle.hint.formation", "battle.hint.ult"],
+    "preScene": "s_p2_pre",
+    "postScene": "s_p2_post"
   },
   {
     "id": "P-3",
@@ -138,6 +142,8 @@
         ]
       }
     ],
-    "hints": ["battle.hint.elements", "battle.hint.auto"]
+    "hints": ["battle.hint.elements", "battle.hint.auto"],
+    "preScene": "s_p3_pre",
+    "postScene": "s_p3_post"
   }
 ]

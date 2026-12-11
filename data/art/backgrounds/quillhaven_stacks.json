@@ -1,0 +1,89 @@
+{
+  "id": "quillhaven_stacks",
+  "name": "Quillhaven — the Sealed Stacks",
+  "floorY": 0.86,
+  "layers": [
+    {
+      "gen": "sky",
+      "stops": [
+        [0, "#211a2e"],
+        [0.6, "#2f2540"],
+        [1, "#3a2c3c"]
+      ]
+    },
+    {
+      "gen": "window",
+      "seed": "qs-window",
+      "x": 0.5,
+      "y": 0.07,
+      "w": 0.2,
+      "h": 0.52,
+      "frame": "#4a3a3e",
+      "sky": "#1c2348",
+      "city": "#141230",
+      "lantern": "#f6c56a",
+      "boats": 18,
+      "depth": 0.1
+    },
+    {
+      "gen": "glow",
+      "x": 0.5,
+      "y": 0.45,
+      "r": 0.32,
+      "color": "#5866a8",
+      "alpha": 0.25,
+      "depth": 0.1
+    },
+    {
+      "gen": "shelves",
+      "seed": "qs-left",
+      "top": 0.03,
+      "bottom": 0.8,
+      "xMin": 0,
+      "xMax": 0.37,
+      "rows": 5,
+      "wood": "#4a3236",
+      "spines": ["#7a2f2a", "#3c4a9e", "#6e8a3e", "#8a6a3a", "#5a3a5e", "#a0603a", "#2f4a5a"],
+      "depth": 0.3
+    },
+    {
+      "gen": "shelves",
+      "seed": "qs-right",
+      "top": 0.03,
+      "bottom": 0.8,
+      "xMin": 0.63,
+      "xMax": 1,
+      "rows": 5,
+      "wood": "#4a3236",
+      "spines": ["#7a2f2a", "#3c4a9e", "#6e8a3e", "#8a6a3a", "#5a3a5e", "#a0603a", "#2f4a5a"],
+      "depth": 0.3
+    },
+    {
+      "gen": "glow",
+      "x": 0.16,
+      "y": 0.62,
+      "r": 0.28,
+      "color": "#f6c56a",
+      "alpha": 0.22,
+      "depth": 0.4
+    },
+    {
+      "gen": "glow",
+      "x": 0.84,
+      "y": 0.62,
+      "r": 0.24,
+      "color": "#f6c56a",
+      "alpha": 0.18,
+      "depth": 0.4
+    },
+    {
+      "gen": "ground",
+      "seed": "qs-floor",
+      "base": 0.8,
+      "color": "#2b2030",
+      "tuft": "#3a2c3c",
+      "tufts": 0,
+      "depth": 1
+    }
+  ]
+}

@@ -22,7 +22,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       <output>{Math.round(s[key] * 100)}</output>
     </label>
   );
-  const toggle = (key: 'reduceMotion' | 'colourblindAssist' | 'highContrast', label: string) => (
+  const toggle = (
+    key: 'reduceMotion' | 'colourblindAssist' | 'highContrast' | 'skipUnseen' | 'affinityPopups',
+    label: string,
+  ) => (
     <label class="field toggle">
       <input
         type="checkbox"
@@ -70,6 +73,23 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           />
           <output>{s.textSpeed.toFixed(2)}×</output>
         </label>
+      </section>
+      <section>
+        <h3>{t('settings.story')}</h3>
+        <label class="field">
+          <span>{t('settings.autoDelay')}</span>
+          <input
+            type="range"
+            min={3}
+            max={40}
+            value={Math.round(s.autoDelay * 10)}
+            aria-label={t('settings.autoDelay')}
+            onInput={(e) => set({ autoDelay: Number((e.target as HTMLInputElement).value) / 10 })}
+          />
+          <output>{s.autoDelay.toFixed(1)} s</output>
+        </label>
+        {toggle('skipUnseen', t('settings.skipUnseen'))}
+        {toggle('affinityPopups', t('settings.affinityPopups'))}
       </section>
       <section>
         <h3>{t('settings.accessibility')}</h3>
